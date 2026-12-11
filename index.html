@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v14-remove-bands-venues-note -->
+<!-- melting-tapes-aesthetic-v15-title-home-footer -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -133,7 +133,7 @@
   }
   /* ---------- masthead ---------- */
   header{position:relative;text-align:center;margin:14px 0 18px}
-  .masthead{display:inline-block;position:relative;padding:14px 26px 10px;transform:rotate(-.6deg);max-width:100%}
+  .masthead{display:inline-block;position:relative;padding:14px 26px 10px;transform:rotate(-.6deg);max-width:100%;cursor:pointer}
   .masthead h1{margin:0;font-size:clamp(38px,11.5vw,88px);line-height:1.08}
   .blurb{max-width:680px;margin:20px auto 0;padding:14px 20px;transform:rotate(.4deg);font-size:20px;line-height:1.6}
   .stats{display:inline-block;margin-top:16px;padding:7px 16px;transform:rotate(-.8deg);font-size:16.5px}
@@ -214,7 +214,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="masthead strip">
+    <div class="masthead strip" id="mastheadHome" title="Melting Tapes — home">
       <span class="tape tl v1"></span><span class="tape tr v2"></span>
       <h1 class="hand oneline fit glitch glitch-load" id="mastheadTitle" data-text="MELTING TAPES">MELTING TAPES</h1>
     </div>
@@ -233,7 +233,7 @@
 
   <main id="main"></main>
 
-  <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues.</span></footer>
+  <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues. Let's support the scene for good !</span></footer>
 </div>
 
 <script>
@@ -606,6 +606,12 @@ function render(){
 
 /* ---------------- events ---------------- */
 document.addEventListener("click", e => {
+  if (e.target.closest("#mastheadHome")){
+    section = "all"; page = 1; query = ""; $("#search").value = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    render(); window.scrollTo({top:0, behavior:"smooth"}); return;
+  }
+
   const tab = e.target.closest("[data-section]");
   if (tab){ section = tab.dataset.section; page = 1; render(); return; }
 
