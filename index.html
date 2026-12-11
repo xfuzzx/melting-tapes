@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v9-clean-wrapping -->
+<!-- melting-tapes-aesthetic-v10-word-units -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -75,6 +75,7 @@
   .oneline{white-space:nowrap;overflow:hidden;max-width:100%}
   .hand{font-family:var(--marker);text-transform:uppercase;letter-spacing:.01em}
   .hand span{display:inline-block}
+  .hand .hw{white-space:nowrap} /* word unit: lines break only at spaces, never mid-word */
   /* ---------- glitch: GIF-style stepped, exactly 0.6s, load + hover ---------- */
   .glitch{position:relative;display:inline-block}
   .glitch::before,.glitch::after{
@@ -305,13 +306,24 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 
 /* Uneven hand-lettering: deterministic per-letter rotation / baseline / scale. */
 function hand(text){
-  return [...String(text)].map((ch, i) => {
-    if (ch === " ") return " "; /* real space: titles wrap at word boundaries, never mid-word */
-    const r = ((i * 37 + ch.charCodeAt(0) * 13) % 9) - 4;          /* -4..4 deg */
-    const y = ((i * 23 + ch.charCodeAt(0) * 7) % 5) - 2;           /* -2..2 px  */
-    const s = 0.94 + (((i * 17 + ch.charCodeAt(0)) % 5) * 0.03);   /* .94–1.06  */
-    return `<span style="transform:rotate(${r}deg) translateY(${y}px) scale(${s.toFixed(2)})">${esc(ch)}</span>`;
-  }).join("");
+  /* Letters are grouped into word-level nowrap units (.hw): each letter is
+     its own inline-block for the uneven transforms, which otherwise lets
+     the browser break lines between ANY two letters (BERLI/N, AUSTR/ALIA).
+     With word units, the only break opportunities are the real spaces
+     between words, so words and dates like (09.12.2026) stay whole. */
+  let i = 0;
+  return String(text).split(" ").map(word => {
+    if (word === ""){ i++; return ""; }
+    const letters = [...word].map(ch => {
+      const r = ((i * 37 + ch.charCodeAt(0) * 13) % 9) - 4;          /* -4..4 deg */
+      const y = ((i * 23 + ch.charCodeAt(0) * 7) % 5) - 2;           /* -2..2 px  */
+      const s = 0.94 + (((i * 17 + ch.charCodeAt(0)) % 5) * 0.03);   /* .94–1.06  */
+      i++;
+      return `<span style="transform:rotate(${r}deg) translateY(${y}px) scale(${s.toFixed(2)})">${esc(ch)}</span>`;
+    }).join("");
+    i++; /* the space after this word */
+    return `<span class="hw">${letters}</span>`;
+  }).join(" ");
 }
 function handEl(text, cls){
   return `<span class="hand ${cls || ""}">${hand(text)}</span>`;
