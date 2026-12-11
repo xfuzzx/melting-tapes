@@ -634,6 +634,18 @@ function contactHTML(){
       <button class="btn strip hl" type="submit" id="contactSend">Send</button>
       <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
     </form>
+    <h3 class="hand oneline fit glitch glitch-load" data-text="NEWSLETTER">${hand("Newsletter")}</h3>
+    <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
+    <form class="contact-form" action="https://app.keila.io/forms/nfrm_jRvJeKRa" method="POST">
+      <label>First name
+        <input name="contact[first_name]" type="text" autocomplete="given-name" placeholder="Name (optional)">
+      </label>
+      <label>Email
+        <input name="contact[email]" type="email" autocomplete="email" placeholder="your@email.com" required>
+      </label>
+      <input name="h[url]" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+      <button class="btn strip hl" type="submit">Subscribe</button>
+    </form>
     <p>© All rights belong to the respective bands and venues.</p>
   </section>`;
 }
