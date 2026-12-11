@@ -233,6 +233,8 @@
   .tunes-banner .tunes-tape.top{top:-10px;background-image:var(--tape1);transform:rotate(-6deg)}
   .tunes-banner .tunes-tape.bottom{bottom:-10px;background-image:var(--tape2);transform:rotate(174deg)}
   .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
+  .contribution{text-align:center;margin:26px auto 6px;padding:18px 16px;max-width:560px;transform:rotate(-.4deg)}
+  .contribution h3{margin:0 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.15}
   footer{text-align:center;margin-top:8px}
   footer .strip{display:inline-block;padding:9px 18px;transform:rotate(.5deg);font-size:16.5px}
   @media (max-width:520px){
@@ -359,7 +361,7 @@ const SECTIONS = [
   { key: "contact",   label: "Contact / Info" }
 ];
 const PER_PAGE = 2;
-let section = "library", page = 1, query = "";
+let section = "library", page = 1, query = "", contributionOpen = false;
 const setlistOpen = {};   /* record id -> bool */
 const likeCounts = {};    /* record id -> number | null (null = unknown) */
 
@@ -697,9 +699,16 @@ function render(){
     const pages = pageCountFor(list.length);
     if (page > pages) page = pages;
     if (page < 1) page = 1;
-    main.innerHTML = list.length
+    main.innerHTML = (list.length
       ? pageSlice(list, page).map(cardHTML).join("") + pagesHTML(list.length)
-      : `<div class="empty strip hl hl-load">No tapes here yet.</div>`;
+      : `<div class="empty strip hl hl-load">No tapes here yet.</div>`)
+      + `<section class="contribution strip">
+           <span class="tape tl v5"></span><span class="tape tr v6"></span>
+           <h3 class="hand oneline fit glitch glitch-load" data-text="CONTRIBUTION">${hand("Contribution")}</h3>
+           ${contributionOpen
+             ? `<button class="btn strip hl" type="button" data-contribution-request>${hand("Request your own upload")}</button>`
+             : `<button class="btn strip hl" type="button" data-contribution-open>${hand("Contribution")}</button>`}
+         </section>`;
     /* fetch like counts for the cards on screen */
     pageSlice(list, page).forEach(r => { paintLike(r.id); loadLikeCount(r); });
   }
@@ -733,6 +742,9 @@ document.addEventListener("click", e => {
     history.replaceState(null, "", location.pathname + location.search);
     render(); window.scrollTo({top:0, behavior:"smooth"}); return;
   }
+
+  if (e.target.closest("[data-contribution-open]")){ contributionOpen = true; render(); return; }
+  if (e.target.closest("[data-contribution-request]")){ section = "contact"; page = 1; render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
 
   const tab = e.target.closest("[data-section]");
   if (tab){ section = tab.dataset.section; page = 1; render(); return; }
