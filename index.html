@@ -237,8 +237,9 @@
   .lang-banner select{font-family:var(--marker);font-size:13px;border:none;background:#fff;color:#111;max-width:118px}
   .goog-te-banner-frame{display:none!important}
   .lang-banner{cursor:pointer}
-  .lang-banner #google_translate_element{display:inline-block;max-width:0;overflow:hidden;vertical-align:middle;transition:max-width .25s}
-  .lang-banner.open #google_translate_element{max-width:220px}
+  .lang-banner #google_translate_element{position:absolute;left:-9999px;top:0}
+  .lang-banner select{display:none}
+  .lang-banner.open select{display:inline-block}
   .tunes-controls{position:fixed;right:52px;top:38%;z-index:61;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(-1deg);padding:22px 8px 10px;display:none;flex-direction:column;gap:8px;font-family:var(--marker)}
   .tunes-controls.open{display:flex}
   .tunes-controls .tunes-tape{position:absolute;left:50%;margin-left:-29px;width:58px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;background-image:var(--tape3);top:-10px;transform:rotate(-4deg);pointer-events:none}
@@ -302,7 +303,7 @@
 
   <main id="main"></main>
   <div id="audioVault" hidden></div>
-  <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><span id="google_translate_element"></span></div>
+  <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
   <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
@@ -821,9 +822,18 @@ function render(){
 /* ---------------- events ---------------- */
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
 $("#newsletterText").innerHTML = hand("Joint the newsletter");
+(function(){
+  const langs=[["en","English"],["de","Deutsch"],["it","Italiano"],["fr","Français"],["es","Español"],["pt","Português"],["nl","Nederlands"],["pl","Polski"],["cs","Čeština"],["sk","Slovenčina"],["hu","Magyar"],["ro","Română"],["bg","Български"],["hr","Hrvatski"],["sl","Slovenščina"],["sr","Српски"],["uk","Українська"],["ru","Русский"],["el","Ελληνικά"],["tr","Türkçe"],["ar","العربية"],["he","עברית"],["fa","فارسی"],["hi","हिन्दी"],["ja","日本語"],["ko","한국어"],["zh-CN","中文"],["vi","Tiếng Việt"],["th","ไทย"],["id","Indonesia"],["sv","Svenska"],["da","Dansk"],["no","Norsk"],["fi","Suomi"],["et","Eesti"],["lv","Latviešu"],["lt","Lietuvių"],["ca","Català"],["eu","Euskara"],["gl","Galego"],["ga","Gaeilge"],["cy","Cymraeg"],["is","Íslenska"],["mt","Malti"],["sq","Shqip"],["mk","Македонски"],["hy","Հայերեն"],["ka","ქართული"],["az","Azərbaycan"],["kk","Қазақша"],["uz","O'zbek"],["ur","اردو"],["bn","বাংলা"],["ta","தமிழ்"],["te","తెలుగు"],["ml","മലയാളം"],["mr","मराठी"],["pa","ਪੰਜਾਬੀ"],["gu","ગુજરાતી"],["kn","ಕನ್ನಡ"],["sw","Kiswahili"],["af","Afrikaans"],["tl","Tagalog"],["ms","Melayu"],["my","မြန်မာ"],["km","ខ្មែរ"],["lo","ລາວ"],["ne","नेपाली"],["si","සිංහල"],["ps","پښتو"],["ku","Kurdî"],["la","Latina"],["eo","Esperanto"]];
+  const sel=$("#langSelect");
+  langs.forEach(([c,n])=>{const o=document.createElement("option");o.value=c;o.textContent=n;sel.appendChild(o);});
+  sel.addEventListener("change",()=>{
+    const combo=document.querySelector(".goog-te-combo");
+    if(combo){ combo.value=sel.value; combo.dispatchEvent(new Event("change")); }
+  });
+})();
 let currentTunes = null;
 $("#langBanner").addEventListener("click", e => {
-  if (e.target.closest("#google_translate_element")) return;
+  if (e.target.closest("#langSelect")) return;
   const b = $("#langBanner"); b.classList.toggle("open");
   b.setAttribute("aria-expanded", b.classList.contains("open"));
 });
