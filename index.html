@@ -191,7 +191,11 @@
   .pagebtn[aria-current="page"]{background:var(--ink);color:var(--paper)}
   /* ---------- library grid ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin-bottom:30px}
-  .tile{position:relative;padding:14px 12px 12px;cursor:pointer;text-align:left;width:100%}
+  .tile{position:relative;padding:14px 12px 12px;cursor:pointer;text-align:left;width:100%;display:flex;flex-direction:column;height:100%}
+  .player{width:100%;margin-top:auto;padding-top:10px}
+  .card .player{margin-top:14px}
+  .wip-note{text-align:center;margin:0 auto 26px}
+  .wip-note .strip{display:inline-block;padding:10px 20px;transform:rotate(-.4deg);font-size:17.5px;line-height:1.55;max-width:680px}
   .tile:nth-child(odd){transform:rotate(-.6deg)} .tile:nth-child(even){transform:rotate(.6deg)}
   .tile .artwork{width:100%;margin:20px 0 10px}
   .tile .artist{font-size:20px;line-height:1.3;white-space:normal;overflow:visible;max-width:100%}
@@ -258,6 +262,8 @@
   </div>
 
   <main id="main"></main>
+
+  <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
 
   <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues. Let's support the scene for good !</span></footer>
 </div>
@@ -338,15 +344,15 @@ const COUNTER_BASE = "https://abacus.jasoncameron.dev";
 
 /* ---------------- state ---------------- */
 const SECTIONS = [
-  { key: "all",       label: "All tapes" },
   { key: "library",   label: "Library" },
+  { key: "all",       label: "All tapes" },
   { key: "published", label: "Published" },
   { key: "hidden",    label: "Hidden" },
   { key: "interview", label: "Interview" },
   { key: "contact",   label: "Contact / Info" }
 ];
 const PER_PAGE = 2;
-let section = "all", page = 1, query = "";
+let section = "library", page = 1, query = "";
 const setlistOpen = {};   /* record id -> bool */
 const likeCounts = {};    /* record id -> number | null (null = unknown) */
 
@@ -562,7 +568,6 @@ function cardHTML(r){
     <h2 class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}</h2>
     ${metaHTML(r)}
     ${artworkHTML(r)}
-    ${player}
     ${facts ? `<div class="filefacts hl hl-load oneline">${esc(facts)}</div>` : ""}
     <div class="actions">
       <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}">
@@ -573,17 +578,22 @@ function cardHTML(r){
       ${setlistBtn}
     </div>
     ${setlist}
+    <div class="player">${player}</div>
   </article>`;
 }
 function tileHTML(r){
+  const player = r.audioUrl
+    ? `<audio controls preload="none" src="${esc(r.playbackUrl || r.audioUrl)}" aria-label="Play ${esc(r.artist)}"></audio>`
+    : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   return `
-  <button class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
+  <article class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
     <span class="tape tl v4"></span>
     <span class="artist strip glitch glitch-load" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
-  </button>`;
+    <div class="player">${player}</div>
+  </article>`;
 }
 function pagesHTML(total){
   const pages = pageCountFor(total);
@@ -634,6 +644,7 @@ function render(){
     `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${section === s.key}">${hand(s.label)}</button>`
   ).join("");
   $("#searchRow").style.display = (section === "contact" || section === "interview") ? "none" : "";
+  $("#wipNote").style.display = (section === "contact" || section === "interview") ? "none" : "";
 
   const total = RECORDS.length;
   const published = RECORDS.filter(r => r.published).length;
@@ -666,7 +677,7 @@ function render(){
 /* ---------------- events ---------------- */
 document.addEventListener("click", e => {
   if (e.target.closest("#mastheadHome")){
-    section = "all"; page = 1; query = ""; $("#search").value = "";
+    section = "library"; page = 1; query = ""; $("#search").value = "";
     history.replaceState(null, "", location.pathname + location.search);
     render(); window.scrollTo({top:0, behavior:"smooth"}); return;
   }
@@ -678,7 +689,7 @@ document.addEventListener("click", e => {
   if (pg){ page = Number(pg.dataset.page); render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
 
   const tile = e.target.closest("[data-tile]");
-  if (tile){
+  if (tile && !e.target.closest("audio")){
     const id = tile.dataset.tile;
     const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
     section = "all"; query = ""; $("#search").value = "";
