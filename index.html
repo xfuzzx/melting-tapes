@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v12-halftone-dot-bg -->
+<!-- melting-tapes-aesthetic-v13-interview -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -295,6 +295,7 @@ const SECTIONS = [
   { key: "library",   label: "Library" },
   { key: "published", label: "Published" },
   { key: "hidden",    label: "Hidden" },
+  { key: "interview", label: "Interview" },
   { key: "contact",   label: "Contact / Info" }
 ];
 const PER_PAGE = 2;
@@ -560,12 +561,21 @@ function contactHTML(){
   </section>`;
 }
 
+function interviewHTML(){
+  return `
+  <section class="contact strip">
+    <span class="tape tl v7"></span><span class="tape tr v3"></span>
+    <h2 class="hand oneline fit glitch glitch-load" data-text="INTERVIEW">${hand("Interview")}</h2>
+    <p><span class="comingsoon strip hl hl-load oneline">Coming soon</span></p>
+  </section>`;
+}
+
 function render(){
   /* section tabs */
   $("#sections").innerHTML = SECTIONS.map(s =>
     `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${section === s.key}">${hand(s.label)}</button>`
   ).join("");
-  $("#searchRow").style.display = section === "contact" ? "none" : "";
+  $("#searchRow").style.display = (section === "contact" || section === "interview") ? "none" : "";
 
   const total = RECORDS.length;
   const published = RECORDS.filter(r => r.published).length;
@@ -574,6 +584,8 @@ function render(){
   const main = $("#main");
   if (section === "contact"){
     main.innerHTML = contactHTML();
+  } else if (section === "interview"){
+    main.innerHTML = interviewHTML();
   } else if (section === "library"){
     const list = visibleRecords();
     main.innerHTML = list.length
