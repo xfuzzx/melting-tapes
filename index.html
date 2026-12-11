@@ -131,8 +131,8 @@
   .glitch-load{animation:titleJitter .6s steps(1,end) 1}
   .glitch-load::before{animation:glitchA .6s steps(1,end) 1}
   .glitch-load::after{animation:glitchB .6s steps(1,end) 1}
-  .glitch:hover::before,.glitch:active::before{animation:glitchAh .6s steps(1,end) 1}
-  .glitch:hover::after,.glitch:active::after{animation:glitchBh .6s steps(1,end) 1}
+  .glitch:hover::before,.glitch:active::before,.glitch.glitch-touch::before{animation:glitchAh .6s steps(1,end) infinite}
+  .glitch:hover::after,.glitch:active::after,.glitch.glitch-touch::after{animation:glitchBh .6s steps(1,end) infinite}
   .hl-load{animation:jitter .6s steps(1,end) 1}
   .hl:hover,.hl:active{animation:jitterh .6s steps(1,end) 1}
   @media (prefers-reduced-motion: reduce){
@@ -228,14 +228,33 @@
   .contact .founder-photo .tape.ftl{width:70px;aspect-ratio:2.65;top:-11px;left:-15px;transform:rotate(-38deg)}
   .contact .founder-photo .tape.ftr{width:70px;aspect-ratio:2.65;top:-11px;right:-15px;left:auto;transform:rotate(38deg) scaleX(-1)}
   .empty{position:relative;padding:28px 22px;text-align:center;transform:rotate(-.5deg);margin-bottom:30px;font-size:20px;line-height:1.6}
-  .tunes-banner{position:fixed;right:0;top:38%;z-index:60;width:36px;min-height:124px;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(1.2deg);cursor:pointer;padding:20px 3px 8px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--marker)}
-  .tunes-banner .tunes-tape{position:absolute;left:-7px;width:48px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
-  .tunes-banner .tunes-tape.top{top:-8px;background-image:var(--tape1);transform:rotate(-6deg)}
-  .tunes-banner .tunes-tape.bottom{bottom:-8px;background-image:var(--tape2);transform:rotate(174deg)}
-  .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
+  .tunes-banner{position:fixed;right:0;top:38%;z-index:60;width:44px;min-height:152px;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(1.2deg);cursor:pointer;padding:24px 4px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--marker)}
+  .tunes-banner .tunes-tape{position:absolute;left:-8px;width:58px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+  .tunes-banner .tunes-tape.top{top:-10px;background-image:var(--tape1);transform:rotate(-6deg)}
+  .tunes-banner .tunes-tape.bottom{bottom:-10px;background-image:var(--tape2);transform:rotate(174deg)}
+  .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
   .lang-banner{position:fixed;left:8px;top:8px;z-index:60;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.45);transform:rotate(-1deg);padding:3px 6px;font-family:var(--marker);font-size:13px}
   .lang-banner select{font-family:var(--marker);font-size:13px;border:none;background:#fff;color:#111;max-width:118px}
   .goog-te-banner-frame{display:none!important}
+  .lang-banner{cursor:pointer}
+  .lang-banner #google_translate_element{display:none}
+  .lang-banner.open #google_translate_element{display:inline}
+  .tunes-controls{position:fixed;right:52px;top:38%;z-index:61;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(-1deg);padding:22px 8px 10px;display:none;flex-direction:column;gap:8px;font-family:var(--marker)}
+  .tunes-controls.open{display:flex}
+  .tunes-controls .tunes-tape{position:absolute;left:50%;margin-left:-29px;width:58px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;background-image:var(--tape3);top:-10px;transform:rotate(-4deg);pointer-events:none}
+  .tunes-controls button{background:#111;color:#fff;border:2px solid #fff;font-family:var(--marker);font-size:16px;padding:4px 12px;cursor:pointer;text-transform:uppercase}
+  .newsletter-banner{position:fixed;right:10px;bottom:10px;z-index:60;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(-1.2deg);cursor:pointer;padding:20px 14px 8px;font-family:var(--marker);font-size:17px;text-transform:uppercase}
+  .newsletter-banner .tunes-tape{position:absolute;left:50%;margin-left:-29px;width:58px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;background-image:var(--tape4);top:-10px;transform:rotate(5deg);pointer-events:none}
+  .newsletter-panel{position:fixed;right:10px;bottom:64px;z-index:61;width:min(320px,86vw);background:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(-.6deg);padding:16px;display:none;font-family:var(--marker)}
+  .newsletter-panel.open{display:block}
+  .newsletter-panel label{display:block;margin:8px 0}
+  .newsletter-panel input{width:100%;box-sizing:border-box;font-family:var(--marker);padding:6px;border:2px solid #000}
+  @media (max-width:640px){
+    .tunes-banner{width:34px;min-height:118px;padding:18px 2px 7px}
+    .tunes-banner .tunes-text{font-size:12px}
+    .tunes-banner .tunes-tape{width:44px;left:-6px}
+    .tunes-controls{right:42px}
+  }
   body{top:0!important}
   .contribution{text-align:center;margin:26px auto 6px;padding:18px 16px;max-width:560px;transform:rotate(-.4deg)}
   .contribution h3{margin:0 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.15}
@@ -283,8 +302,19 @@
 
   <main id="main"></main>
   <div id="audioVault" hidden></div>
-  <div class="lang-banner" aria-label="Language"><span>🌐</span><span id="google_translate_element"></span></div>
+  <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button></div>
+  <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
+  <div class="newsletter-panel" id="newsletterPanel">
+    <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
+    <form class="contact-form" action="https://app.keila.io/forms/nfrm_jRvJeKRa" method="POST">
+      <label>First name<input name="contact[first_name]" type="text" autocomplete="given-name" placeholder="Name (optional)"></label>
+      <label>Email<input name="contact[email]" type="email" autocomplete="email" placeholder="your@email.com" required></label>
+      <input name="h[url]" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+      <button class="btn strip hl" type="submit">Subscribe</button>
+    </form>
+  </div>
 
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
 
@@ -704,18 +734,6 @@ function contactHTML(){
       <button class="btn strip hl" type="submit" id="contactSend">Send</button>
       <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
     </form>
-    <h3 class="hand oneline fit glitch glitch-load" data-text="NEWSLETTER">${hand("Newsletter")}</h3>
-    <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
-    <form class="contact-form" action="https://app.keila.io/forms/nfrm_jRvJeKRa" method="POST">
-      <label>First name
-        <input name="contact[first_name]" type="text" autocomplete="given-name" placeholder="Name (optional)">
-      </label>
-      <label>Email
-        <input name="contact[email]" type="email" autocomplete="email" placeholder="your@email.com" required>
-      </label>
-      <input name="h[url]" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
-      <button class="btn strip hl" type="submit">Subscribe</button>
-    </form>
     <p>© All rights belong to the respective bands and venues.</p>
   </section>`;
 }
@@ -802,6 +820,23 @@ function render(){
 
 /* ---------------- events ---------------- */
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
+$("#newsletterText").innerHTML = hand("Joint the newsletter");
+let currentTunes = null;
+$("#langBanner").addEventListener("click", e => {
+  if (e.target.closest("#google_translate_element")) return;
+  const b = $("#langBanner"); b.classList.toggle("open");
+  b.setAttribute("aria-expanded", b.classList.contains("open"));
+});
+$("#newsletterBanner").addEventListener("click", () => $("#newsletterPanel").classList.toggle("open"));
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest(".glitch");
+  if (!g) return;
+  g.classList.remove("glitch-touch"); void g.offsetWidth; g.classList.add("glitch-touch");
+  setTimeout(() => g.classList.remove("glitch-touch"), 1300);
+});
+$("#tunesPlay").addEventListener("click", () => { if (currentTunes) currentTunes.play(); });
+$("#tunesPause").addEventListener("click", () => { if (currentTunes) currentTunes.pause(); });
+$("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTunes.pause(); currentTunes.currentTime = 0; } });
 document.addEventListener("click", e => {
   if (e.target.closest("#tunesBanner")){
     const pool = RECORDS.filter(r => r.published && (r.playbackUrl || r.audioUrl));
@@ -817,6 +852,8 @@ document.addEventListener("click", e => {
     }
     if (!a.isConnected) $("#audioVault").appendChild(a);
     Object.values(audioNodes).forEach(x => { if (x !== a && !x.paused) x.pause(); });
+    currentTunes = a;
+    $("#tunesControls").classList.add("open");
     a.play();
     return;
   }
