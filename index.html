@@ -280,6 +280,7 @@ const RECORDS = [
     format: "mp3",
     sizeBytes: 189189891,
     audioUrl: "https://github.com/xfuzzx/melting-tapes/releases/download/fuzz-so36-2023/Fuzz.-.FULL.SHOW.%40.Berlin020322-215511.MP3",
+    playbackUrl: "audio/fuzz-so36-2023.m4a",
     artworkUrl: "https://github.com/xfuzzx/melting-tapes/releases/download/fuzz-so36-2023/IMG_1831.png",
     notes: "Setlist:\nLet It Live\nFuzz's Fourth Dream\nLoose Sutures\nSleigh Ride\nNothing People\nReturning\nRat Race\nSpit\nJack the Maggot\nPipe\nRaise\nSay Hello\nWhat's in My Head\nEncore:\nTime Collapse II / The 7th Terror"
   }
@@ -500,7 +501,7 @@ function cardHTML(r){
                  r.durationSec ? fmtDuration(r.durationSec) : "",
                  r.source ? "Source: " + r.source : ""].filter(Boolean).join(" · ");
   const player = r.audioUrl
-    ? `<audio controls preload="none" src="${esc(r.audioUrl)}"></audio>`
+    ? `<audio controls preload="none" src="${esc(r.playbackUrl || r.audioUrl)}"></audio>`
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   const download = (r.downloadable && r.audioUrl)
     ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : "";
