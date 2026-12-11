@@ -883,7 +883,7 @@ function playTunesRecord(r){
   if (!a.isConnected) $("#audioVault").appendChild(a);
   Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused) x.pause(); });
   currentTunes=a; currentTunesId=r.id;
-  $("#tunesNow").innerHTML = hand("Live: " + r.artist + " — " + r.title);
+  $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
   $("#tunesControls").classList.add("open");
   a.play();
 }
