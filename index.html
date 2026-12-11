@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melting Tapes</title>
+<meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Melting Tapes">
+<meta property="og:description" content="A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx">
+<meta property="og:url" content="https://xfuzzx.github.io/melting-tapes/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Melting Tapes">
+<meta name="twitter:description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Crect x='6' y='16' width='52' height='32' fill='%23000'/%3E%3Ccircle cx='22' cy='32' r='6' fill='%23fff'/%3E%3Ccircle cx='42' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f5ef; --ink:#0a0a0a; --grey:#3a3a3a;
+    --marker:"Permanent Marker","Comic Sans MS","Segoe Print",cursive;
+    --type:"Special Elite","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:hidden}
+  body{
+    font-family:var(--type); color:var(--ink); min-height:100vh;
+    background-color:#111;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.85) 1.1px, transparent 1.6px),
+      radial-gradient(circle, rgba(255,255,255,.45) 1.6px, transparent 2.3px),
+      radial-gradient(circle, rgba(0,0,0,.9) 1px, transparent 1.5px),
+      linear-gradient(160deg,#2b2b2b 0%,#0d0d0d 45%,#1c1c1c 75%,#050505 100%);
+    background-size:7px 7px,13px 13px,5px 5px,100% 100%;
+    background-position:0 0,3px 5px,2px 1px,0 0;
+  }
+  body::before{ /* photocopy grain + blown-out halftone patch */
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:28px 14px 40px}
+  .strip{
+    background:var(--paper); border:2px solid var(--ink); color:var(--ink);
+    box-shadow:4px 5px 0 rgba(0,0,0,.75);
+    background-image:radial-gradient(circle, rgba(0,0,0,.10) .7px, transparent 1.1px);
+    background-size:6px 6px;
+  }
+  .tape{
+    position:absolute; width:110px; height:26px; z-index:3; pointer-events:none;
+    background:
+      linear-gradient(105deg, transparent 38%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.08) 52%, transparent 60%),
+      linear-gradient(80deg, transparent 62%, rgba(255,255,255,.35) 70%, transparent 78%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 2px, transparent 2px 4px),
+      linear-gradient(180deg,#3d3d3d,#050505 35%,#161616 65%,#000);
+    clip-path:polygon(2% 12%,97% 0,100% 82%,95% 100%,3% 92%,0 30%);
+    box-shadow:0 3px 6px rgba(0,0,0,.7);
+  }
+  .tape.tl{top:-13px;left:22px;transform:rotate(-4deg)}
+  .tape.tr{top:-13px;right:22px;transform:rotate(3deg) scaleX(-1)}
+  .oneline{white-space:nowrap;overflow:hidden;max-width:100%}
+  .hand{font-family:var(--marker);text-transform:uppercase;letter-spacing:.01em}
+  .hand span{display:inline-block}
+  /* ---------- glitch: GIF-style stepped, exactly 0.6s, load + hover ---------- */
+  .glitch{position:relative;display:inline-block}
+  .glitch::before,.glitch::after{
+    content:attr(data-text); position:absolute; left:0; top:0; width:100%;
+    overflow:hidden; opacity:0; pointer-events:none; white-space:nowrap;
+  }
+  .glitch::before{color:#fff;text-shadow:2px 0 #000}
+  .glitch::after{color:#000;text-shadow:-2px 0 #fff}
+  @keyframes glitchA{
+    0%{opacity:0;transform:translate(0,0);clip-path:inset(0 0 55% 0)}
+    10%{opacity:.9;transform:translate(-4px,1px);clip-path:inset(8% 0 40% 0)}
+    20%{opacity:0;transform:translate(3px,-1px)}
+    30%{opacity:.9;transform:translate(4px,0);clip-path:inset(45% 0 12% 0)}
+    40%{opacity:0}
+    50%{opacity:.85;transform:translate(-3px,2px);clip-path:inset(20% 0 60% 0)}
+    60%{opacity:0;transform:translate(2px,0)}
+    70%{opacity:.8;transform:translate(-2px,-2px);clip-path:inset(60% 0 5% 0)}
+    80%,100%{opacity:0;transform:translate(0,0)}
+  }
+  @keyframes glitchB{
+    0%{opacity:0;transform:translate(0,0)}
+    15%{opacity:.85;transform:translate(4px,-1px);clip-path:inset(55% 0 8% 0)}
+    25%{opacity:0}
+    35%{opacity:.9;transform:translate(-4px,1px);clip-path:inset(12% 0 65% 0)}
+    45%{opacity:0}
+    55%{opacity:.8;transform:translate(3px,2px);clip-path:inset(35% 0 30% 0)}
+    65%{opacity:0}
+    75%{opacity:.75;transform:translate(-2px,0);clip-path:inset(5% 0 78% 0)}
+    85%,100%{opacity:0;transform:translate(0,0)}
+  }
+  @keyframes jitter{
+    0%{transform:translate(0,0)} 12%{transform:translate(-2px,1px) skewX(-4deg)}
+    24%{transform:translate(2px,-1px)} 36%{transform:translate(-1px,0) skewX(3deg)}
+    48%{transform:translate(2px,1px)} 60%{transform:translate(-2px,-1px)}
+    72%{transform:translate(1px,0) skewX(-2deg)} 84%{transform:translate(-1px,1px)}
+    100%{transform:translate(0,0)}
+  }
+  .glitch-load::before{animation:glitchA .6s steps(1,end) 1}
+  .glitch-load::after{animation:glitchB .6s steps(1,end) 1}
+  .glitch:hover::before{animation:glitchA .6s steps(1,end) 1}
+  .glitch:hover::after{animation:glitchB .6s steps(1,end) 1}
+  .hl-load{animation:jitter .6s steps(1,end) 1}
+  .hl:hover{animation:jitter .6s steps(1,end) 1}
+  @media (prefers-reduced-motion: reduce){
+    .glitch-load::before,.glitch-load::after,.glitch:hover::before,.glitch:hover::after,
+    .hl-load,.hl:hover{animation:none !important}
+  }
+  /* ---------- masthead ---------- */
+  header{position:relative;text-align:center;margin:14px 0 18px}
+  .masthead{display:inline-block;position:relative;padding:14px 26px 10px;transform:rotate(-.6deg);max-width:100%}
+  .masthead h1{margin:0;font-size:clamp(30px,10.5vw,76px);line-height:1.05}
+  .blurb{max-width:640px;margin:18px auto 0;padding:10px 16px;transform:rotate(.4deg);font-size:15px;line-height:1.5}
+  .stats{display:inline-block;margin-top:14px;padding:5px 14px;transform:rotate(-.8deg);font-size:13px}
+  /* ---------- sections / search ---------- */
+  nav{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:20px 0 12px}
+  button{font-family:inherit;cursor:pointer}
+  .tab{padding:7px 14px;font-size:15px;transform:rotate(-.7deg)}
+  .tab:nth-child(even){transform:rotate(.8deg)}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+  .tab:active{transform:translate(2px,2px)}
+  .searchrow{display:flex;justify-content:center;margin:6px 0 20px}
+  .searchbox{display:flex;align-items:center;gap:9px;padding:6px 12px;transform:rotate(-.4deg);width:min(480px,100%)}
+  .searchbox label{font-size:13px}
+  .searchbox input{flex:1;min-width:0;border:none;background:transparent;font-family:var(--type);font-size:15px;color:var(--ink);outline:none}
+  /* ---------- record cards ---------- */
+  .card{position:relative;padding:22px 18px 16px;margin:0 0 30px}
+  .card:nth-child(odd){transform:rotate(-.35deg)}
+  .card:nth-child(even){transform:rotate(.35deg)}
+  .card.flash{outline:4px solid #fff;outline-offset:3px}
+  .artist{display:inline-block;padding:3px 12px;font-size:clamp(17px,4.6vw,30px);transform:rotate(-.8deg);margin-bottom:8px}
+  .concert-title{font-size:76px;line-height:1.08;margin:2px 0 10px}
+  .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;margin:8px 0}
+  .citylabel{display:inline-block;padding:2px 9px;font-size:13px;transform:rotate(-1.6deg);background:#fff}
+  .genre,.source{display:inline-block;padding:2px 9px;font-size:13px;transform:rotate(.7deg)}
+  .artwork{width:min(340px,100%);aspect-ratio:1/1;background:#000;border:2px solid var(--ink);margin:12px 0;position:relative;overflow:hidden}
+  .artwork img{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+  .artwork .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#eee;
+    background-image:radial-gradient(circle,rgba(255,255,255,.7) 1.2px,transparent 1.8px);background-size:8px 8px;background-color:#141414}
+  .artwork .none b{background:#000;padding:4px 12px;transform:rotate(-2deg);font-family:var(--marker);font-weight:normal;text-transform:uppercase}
+  audio{width:100%;margin:10px 0 4px;filter:grayscale(1) contrast(1.15)}
+  .comingsoon{display:inline-block;padding:5px 14px;transform:rotate(-1deg);margin:10px 0;font-size:14px}
+  .filefacts{font-size:12.5px;color:var(--grey);margin:4px 0 10px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .btn{padding:7px 15px;font-size:14.5px;transform:rotate(-.6deg);text-decoration:none;display:inline-block}
+  .btn:nth-child(even){transform:rotate(.7deg)}
+  .btn:active{transform:translate(2px,2px)}
+  .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .heart{font-size:17px;line-height:1}
+  .setlist{white-space:pre-wrap;font-size:14.5px;line-height:1.65;border:2px dashed var(--ink);padding:12px 16px;margin-top:12px;background:rgba(255,255,255,.55)}
+  .hidden-tag{display:inline-block;background:var(--ink);color:var(--paper);padding:2px 10px;font-size:12px;transform:rotate(1.5deg)}
+  /* ---------- pagination ---------- */
+  .pages{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:6px 0 26px}
+  .pagebtn{padding:6px 14px;font-size:14.5px;transform:rotate(-.7deg)}
+  .pagebtn:nth-child(even){transform:rotate(.8deg)}
+  .pagebtn[aria-current="page"]{background:var(--ink);color:var(--paper)}
+  /* ---------- library grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin-bottom:30px}
+  .tile{position:relative;padding:14px 12px 12px;cursor:pointer;text-align:left;width:100%}
+  .tile:nth-child(odd){transform:rotate(-.6deg)} .tile:nth-child(even){transform:rotate(.6deg)}
+  .tile .artwork{width:100%;margin:6px 0 10px}
+  .tile .artist{font-size:17px}
+  .tile .concert-title{font-size:44px}
+  .tile .meta{font-size:12.5px}
+  /* ---------- contact / footer / empty ---------- */
+  .contact{position:relative;padding:24px 20px;margin-bottom:30px;transform:rotate(-.3deg)}
+  .contact h2{margin:0 0 12px;font-size:clamp(26px,7vw,44px)}
+  .contact p{line-height:1.6;font-size:15px}
+  .empty{position:relative;padding:26px 20px;text-align:center;transform:rotate(-.5deg);margin-bottom:30px;font-size:16px}
+  footer{text-align:center;margin-top:8px}
+  footer .strip{display:inline-block;padding:7px 16px;transform:rotate(.5deg);font-size:13.5px}
+  @media (max-width:520px){
+    .card{padding:20px 13px 14px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+    .tape{width:82px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="masthead strip">
+      <span class="tape tl"></span><span class="tape tr"></span>
+      <h1 class="hand oneline fit glitch glitch-load" id="mastheadTitle" data-text="MELTING TAPES">MELTING TAPES</h1>
+    </div>
+    <div><p class="blurb strip hl hl-load">A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx</p></div>
+    <div><span class="stats strip hl hl-load oneline" id="stats"></span></div>
+  </header>
+
+  <nav id="sections" aria-label="Sections"></nav>
+
+  <div class="searchrow" id="searchRow">
+    <div class="searchbox strip">
+      <label class="hand hl hl-load" for="search">Search</label>
+      <input id="search" type="search" placeholder="artist, venue, city, genre…" autocomplete="off">
+    </div>
+  </div>
+
+  <main id="main"></main>
+
+  <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues.</span></footer>
+</div>
+
+<script>
+/* =====================================================================
+   MELTING TAPES — EDIT YOUR RECORDS HERE
+   ---------------------------------------------------------------------
+   audioUrl / artworkUrl: paste the public URL of the file.
+   Audio lives as a GitHub Release asset (see README.md), e.g.
+   "https://github.com/xfuzzx/melting-tapes/releases/download/tapes/fuzz-so36.mp3"
+   Leave "" if there is no file yet — the page shows a placeholder.
+   ===================================================================== */
+const RECORDS = [
+  {
+    id: "kosmetika-fuerth-2026-12-09",
+    artist: "Kosmetika (AUSTRALIA)",
+    title: "Full Show @ KunStkeller o27, Fürth, De (09.12.2026)",
+    date: "2026-12-09",
+    venue: "@KunstKeller o27",
+    city: "Fürth, Germany",
+    genre: "Synth Punk / ART NEW WAVE",
+    source: "Zoom H1n",
+    published: true,
+    downloadable: true,
+    durationSec: null,
+    format: null,
+    sizeBytes: null,
+    audioUrl: "",      /* TODO: paste GitHub Release asset URL when uploaded */
+    artworkUrl: "",    /* TODO: paste artwork image URL */
+    notes: ""
+  },
+  {
+    id: "fuzz-berlin-2023-03-02",
+    artist: "FUZZ (U.S.A)",
+    title: "FuLL CONCERT REC @ SO36, BERLIN, DE (02.03.2023)",
+    date: "2023-03-02",
+    venue: "SO36",
+    city: "Berlin, GERMANY",
+    genre: "Garage RocK/ PsYchedelic",
+    source: "Zoom H1N (RAW RECORDING)",
+    published: true,
+    downloadable: true,
+    durationSec: 4719,
+    format: "mp3",
+    sizeBytes: 189189891,
+    audioUrl: "",      /* TODO: paste GitHub Release asset URL (189 MB MP3) */
+    artworkUrl: "",    /* TODO: paste artwork image URL */
+    notes: "Setlist:\nLet It Live\nFuzz's Fourth Dream\nLoose Sutures\nSleigh Ride\nNothing People\nReturning\nRat Race\nSpit\nJack the Maggot\nPipe\nRaise\nSay Hello\nWhat's in My Head\nEncore:\nTime Collapse II / The 7th Terror"
+  }
+];
+
+/* Free like-counter (Abacus — no account, no key). One counter per concert. */
+const COUNTER_NAMESPACE = "melting-tapes-xfuzzx";
+const COUNTER_BASE = "https://abacus.jasoncameron.dev";
+
+/* ---------------- state ---------------- */
+const SECTIONS = [
+  { key: "all",       label: "All tapes" },
+  { key: "library",   label: "Library" },
+  { key: "published", label: "Published" },
+  { key: "hidden",    label: "Hidden" },
+  { key: "contact",   label: "Contact / Info" }
+];
+const PER_PAGE = 2;
+let section = "all", page = 1, query = "";
+const setlistOpen = {};   /* record id -> bool */
+const likeCounts = {};    /* record id -> number | null (null = unknown) */
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Uneven hand-lettering: deterministic per-letter rotation / baseline / scale. */
+function hand(text){
+  return [...String(text)].map((ch, i) => {
+    if (ch === " ") return "<span>&nbsp;</span>";
+    const r = ((i * 37 + ch.charCodeAt(0) * 13) % 9) - 4;          /* -4..4 deg */
+    const y = ((i * 23 + ch.charCodeAt(0) * 7) % 5) - 2;           /* -2..2 px  */
+    const s = 0.94 + (((i * 17 + ch.charCodeAt(0)) % 5) * 0.03);   /* .94–1.06  */
+    return `<span style="transform:rotate(${r}deg) translateY(${y}px) scale(${s.toFixed(2)})">${esc(ch)}</span>`;
+  }).join("");
+}
+function handEl(text, cls){
+  return `<span class="hand ${cls || ""}">${hand(text)}</span>`;
+}
+/* Shrink-to-fit: keep every title/highlight on ONE line at any width. */
+function fitAll(){
+  document.querySelectorAll(".fit").forEach(el => {
+    el.style.fontSize = "";
+    const cap = parseFloat(getComputedStyle(el).fontSize);
+    let size = cap;
+    while (el.scrollWidth > el.clientWidth && size > 9){
+      size -= 1;
+      el.style.fontSize = size + "px";
+    }
+  });
+}
+function fmtDate(iso){
+  if (!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("en-GB", {day:"2-digit",month:"short",year:"numeric"});
+}
+function fmtDuration(sec){
+  if (!sec) return "";
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+}
+function fmtSize(bytes){
+  if (!bytes) return "";
+  return bytes >= 1e9 ? (bytes/1e9).toFixed(2) + " GB" : (bytes/1e6).toFixed(1) + " MB";
+}
+function matches(r){
+  if (!query) return true;
+  const hay = [r.artist, r.title, r.venue, r.city, r.genre].join(" ").toLowerCase();
+  return query.toLowerCase().split(/\s+/).every(w => hay.includes(w));
+}
+function visibleRecords(){
+  let list = RECORDS.filter(matches);
+  if (section === "published") list = list.filter(r => r.published);
+  if (section === "hidden")    list = list.filter(r => !r.published);
+  return list;
+}
+function pageCountFor(n){ return Math.max(1, Math.ceil(n / PER_PAGE)); }
+function pageSlice(list, p){ return list.slice((p-1)*PER_PAGE, p*PER_PAGE); }
+
+/* ---------------- like counter (Abacus) ---------------- */
+const likedKey = id => "melting-tapes-liked:" + id;
+const countedKey = id => "melting-tapes-counted:" + id; /* this device already added its +1 */
+function hasLiked(id){ try { return localStorage.getItem(likedKey(id)) === "1"; } catch { return false; } }
+function setLiked(id, v){ try { v ? localStorage.setItem(likedKey(id), "1") : localStorage.removeItem(likedKey(id)); } catch {} }
+function hasCounted(id){ try { return localStorage.getItem(countedKey(id)) === "1"; } catch { return false; } }
+function setCounted(id){ try { localStorage.setItem(countedKey(id), "1"); } catch {} }
+
+async function counterFetch(kind, id){
+  const url = `${COUNTER_BASE}/${kind}/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(id)}`;
+  const res = await fetch(url);
+  if (res.status === 404 && kind === "get") return 0; /* fresh counter, no likes yet */
+  if (!res.ok) throw new Error("counter " + res.status);
+  const data = await res.json();
+  return typeof data.value === "number" ? data.value : null;
+}
+async function loadLikeCount(r){
+  try { likeCounts[r.id] = await counterFetch("get", r.id); }
+  catch { likeCounts[r.id] = null; }
+  paintLike(r.id);
+}
+function paintLike(id){
+  document.querySelectorAll(`[data-like-count="${CSS.escape(id)}"]`).forEach(el => {
+    el.textContent = likeCounts[id] == null ? "—" : likeCounts[id];
+  });
+  document.querySelectorAll(`[data-like-btn="${CSS.escape(id)}"]`).forEach(btn => {
+    const on = hasLiked(id);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.querySelector(".heart").textContent = on ? "♥" : "♡";
+    btn.querySelector(".like-word").textContent = on ? "Liked" : "Like";
+  });
+}
+async function toggleLike(r){
+  if (hasLiked(r.id)){
+    /* Un-like: heart toggles locally; the public Abacus count is
+       increment-only and does NOT go back down (see README). */
+    setLiked(r.id, false);
+    paintLike(r.id);
+    return;
+  }
+  setLiked(r.id, true);
+  paintLike(r.id);
+  if (hasCounted(r.id)) return; /* re-like after un-like: no second +1 */
+  setCounted(r.id);
+  try {
+    likeCounts[r.id] = await counterFetch("hit", r.id);
+  } catch {
+    /* Offline / API down: keep the heart, show local +1 if we had a number. */
+    if (likeCounts[r.id] != null) likeCounts[r.id] += 1;
+  }
+  paintLike(r.id);
+}
+
+/* ---------------- share ---------------- */
+async function shareRecord(r){
+  const url = location.href.split("#")[0] + "#" + r.id;
+  const text = `${r.artist} — ${r.title}\n${fmtDate(r.date)} · ${r.venue}, ${r.city}\nMelting Tapes — raw full concert live recordings. Turn it up loud! Headphones on — xx`;
+  if (navigator.share){
+    try { await navigator.share({ title: "Melting Tapes — " + r.artist, text, url }); return; }
+    catch (e){ if (e && e.name === "AbortError") return; }
+  }
+  const payload = text + "\n" + url;
+  try {
+    await navigator.clipboard.writeText(payload);
+    alert("Copied — paste it anywhere to share this tape.");
+  } catch {
+    prompt("Copy this to share the tape:", payload);
+  }
+}
+
+/* ---------------- rendering ---------------- */
+function artworkHTML(r){
+  const inner = r.artworkUrl
+    ? `<img src="${esc(r.artworkUrl)}" alt="Concert artwork — ${esc(r.artist)}" loading="lazy">`
+    : `<div class="none"><b>No artwork yet</b></div>`;
+  return `<div class="artwork"><span class="tape tl"></span>${inner}</div>`;
+}
+function metaHTML(r){
+  const bits = [];
+  bits.push(`<span class="hl hl-load oneline">${esc(fmtDate(r.date))}${r.venue ? " · " + esc(r.venue) : ""}</span>`);
+  if (r.city)  bits.push(`<span class="citylabel strip hl hl-load oneline">${esc(r.city)}</span>`);
+  if (r.genre) bits.push(`<span class="genre strip hl hl-load oneline">Genre: ${esc(r.genre)}</span>`);
+  if (!r.published) bits.push(`<span class="hidden-tag hl hl-load">Hidden</span>`);
+  return `<div class="meta">${bits.join("")}</div>`;
+}
+function cardHTML(r){
+  const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
+                 r.durationSec ? fmtDuration(r.durationSec) : "",
+                 r.source ? "Source: " + r.source : ""].filter(Boolean).join(" · ");
+  const player = r.audioUrl
+    ? `<audio controls preload="none" src="${esc(r.audioUrl)}"></audio>`
+    : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
+  const download = (r.downloadable && r.audioUrl)
+    ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : "";
+  const setlistBtn = r.notes
+    ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : "";
+  const setlist = (r.notes && setlistOpen[r.id])
+    ? `<div class="setlist">${esc(r.notes)}</div>` : "";
+  return `
+  <article class="card strip" id="${esc(r.id)}">
+    <span class="tape tl"></span><span class="tape tr"></span>
+    <div><span class="artist strip oneline fit glitch glitch-load" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span></div>
+    <h2 class="concert-title hand oneline fit glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}</h2>
+    ${metaHTML(r)}
+    ${artworkHTML(r)}
+    ${player}
+    ${facts ? `<div class="filefacts oneline">${esc(facts)}</div>` : ""}
+    <div class="actions">
+      <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}">
+        <span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span>
+      </button>
+      <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
+      ${download}
+      ${setlistBtn}
+    </div>
+    ${setlist}
+  </article>`;
+}
+function tileHTML(r){
+  return `
+  <button class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
+    <span class="tape tl"></span>
+    <span class="artist strip oneline fit">${handEl(r.artist)}</span>
+    ${artworkHTML(r)}
+    <span class="concert-title hand oneline fit" style="display:block">${hand(r.title)}</span>
+    ${metaHTML(r)}
+  </button>`;
+}
+function pagesHTML(total){
+  const pages = pageCountFor(total);
+  if (pages < 2) return "";
+  let out = `<div class="pages" role="navigation" aria-label="Pages">`;
+  for (let p = 1; p <= pages; p++){
+    out += `<button class="pagebtn strip hl" data-page="${p}" ${p === page ? 'aria-current="page"' : ""}>Page ${p}</button>`;
+  }
+  return out + "</div>";
+}
+function contactHTML(){
+  return `
+  <section class="contact strip">
+    <span class="tape tl"></span><span class="tape tr"></span>
+    <h2 class="hand oneline fit glitch glitch-load" data-text="CONTACT / INFO">${hand("Contact / Info")}</h2>
+    <p>A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx</p>
+    <p>Every tape here is a full live show, recorded by hand and shared raw — no edits, no polish.</p>
+    <p><span class="comingsoon strip hl hl-load oneline">Contact details coming soon</span></p>
+    <p>© All rights belong to the respective bands and venues.</p>
+  </section>`;
+}
+
+function render(){
+  /* section tabs */
+  $("#sections").innerHTML = SECTIONS.map(s =>
+    `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${section === s.key}">${hand(s.label)}</button>`
+  ).join("");
+  $("#searchRow").style.display = section === "contact" ? "none" : "";
+
+  const total = RECORDS.length;
+  const published = RECORDS.filter(r => r.published).length;
+  $("#stats").textContent = `${total} tape${total === 1 ? "" : "s"} · ${published} published`;
+
+  const main = $("#main");
+  if (section === "contact"){
+    main.innerHTML = contactHTML();
+  } else if (section === "library"){
+    const list = visibleRecords();
+    main.innerHTML = list.length
+      ? `<div class="grid">${list.map(tileHTML).join("")}</div>`
+      : `<div class="empty strip hl hl-load">No tapes match. Try another search.</div>`;
+  } else {
+    const list = visibleRecords();
+    const pages = pageCountFor(list.length);
+    if (page > pages) page = pages;
+    if (page < 1) page = 1;
+    main.innerHTML = list.length
+      ? pageSlice(list, page).map(cardHTML).join("") + pagesHTML(list.length)
+      : `<div class="empty strip hl hl-load">No tapes here yet.</div>`;
+    /* fetch like counts for the cards on screen */
+    pageSlice(list, page).forEach(r => { paintLike(r.id); loadLikeCount(r); });
+  }
+  fitAll();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-section]");
+  if (tab){ section = tab.dataset.section; page = 1; render(); return; }
+
+  const pg = e.target.closest("[data-page]");
+  if (pg){ page = Number(pg.dataset.page); render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+
+  const tile = e.target.closest("[data-tile]");
+  if (tile){
+    const id = tile.dataset.tile;
+    const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
+    section = "all"; query = ""; $("#search").value = "";
+    page = pageCountFor(Math.max(idx + 1, 1)) && Math.floor(Math.max(idx,0) / PER_PAGE) + 1;
+    render();
+    const card = document.getElementById(id);
+    if (card){
+      card.scrollIntoView({behavior:"smooth", block:"start"});
+      card.classList.add("flash");
+      setTimeout(() => card.classList.remove("flash"), 1600);
+    }
+    history.replaceState(null, "", "#" + id);
+    return;
+  }
+
+  const like = e.target.closest("[data-like-btn]");
+  if (like){ const r = RECORDS.find(x => x.id === like.dataset.likeBtn); if (r) toggleLike(r); return; }
+
+  const share = e.target.closest("[data-share-btn]");
+  if (share){ const r = RECORDS.find(x => x.id === share.dataset.shareBtn); if (r) shareRecord(r); return; }
+
+  const sl = e.target.closest("[data-setlist-btn]");
+  if (sl){ const id = sl.dataset.setlistBtn; setlistOpen[id] = !setlistOpen[id]; render(); return; }
+});
+$("#search").addEventListener("input", e => { query = e.target.value.trim(); page = 1; render(); });
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitAll, 120); });
+
+/* deep link: #record-id opens All tapes on that record's page */
+(function init(){
+  $("#mastheadTitle").innerHTML = hand("Melting Tapes");
+  const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+  if (hash){
+    const idx = RECORDS.findIndex(r => r.id === hash);
+    if (idx >= 0){ section = "all"; page = Math.floor(idx / PER_PAGE) + 1; }
+  }
+  render();
+  if (hash){
+    const card = document.getElementById(hash);
+    if (card) setTimeout(() => card.scrollIntoView({block:"start"}), 60);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+})();
+</script>
+</body>
+</html>
