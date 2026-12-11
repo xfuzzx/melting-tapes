@@ -278,6 +278,33 @@
     .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
     .tape{width:88px} .tape.v5,.tape.v6,.tape.v7{width:128px}
   }
+
+  /* thin black border corners on white banners */
+  .strip{outline:1px solid #000;outline-offset:-5px}
+  /* main logo from black real tape, piece by piece */
+  #mastheadTitle .hw>span{background-image:var(--tape1);background-size:220% 160%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35))}
+  #mastheadTitle .hw>span:nth-child(2n){background-image:var(--tape2);background-position:30% 40%}
+  #mastheadTitle .hw>span:nth-child(3n){background-image:var(--tape3);background-position:60% 20%}
+  #mastheadTitle .hw>span:nth-child(4n){background-image:var(--tape4);background-position:15% 70%}
+  #mastheadTitle .hw>span:nth-child(5n){background-image:var(--tape5);background-position:80% 50%}
+  /* language selector handwritten */
+  .lang-banner select,.lang-banner .goog-te-combo{font-family:var(--marker)!important;font-size:14px!important;text-transform:uppercase;background:#fff;color:#111;border:2px solid #000}
+  .lang-banner .goog-te-gadget{font-family:var(--marker)!important;color:#111}
+  /* tunes controls handwritten + split next/prev + scrolling title */
+  .tunes-controls button{font-family:var(--marker)}
+  .tunes-split{display:flex;border:2px solid #fff}
+  .tunes-split button{flex:1;border:none}
+  .tunes-split button:first-child{border-right:2px solid #fff}
+  .tunes-now{width:150px;overflow:hidden;white-space:nowrap;border:2px solid #fff;background:#000;padding:3px 0}
+  .tunes-now span{display:inline-block;padding-left:100%;animation:tunesScroll 9s linear infinite;font-family:var(--marker);font-size:14px;text-transform:uppercase}
+  @keyframes tunesScroll{to{transform:translateX(-100%)}}
+  /* social icons bottom-left handmade */
+  .social-dock{position:fixed;left:10px;bottom:10px;z-index:60;display:flex;gap:8px}
+  .social-dock a,.social-dock button{width:42px;height:42px;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;box-sizing:border-box}
+  .social-dock a:nth-child(odd),.social-dock button:nth-child(odd){transform:rotate(-2deg)}
+  .social-dock a:nth-child(even){transform:rotate(2deg)}
+  .social-dock svg{width:100%;height:100%;fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .social-dock svg .fill{fill:#111;stroke:none}
 </style>
 </head>
 <body>
@@ -304,7 +331,7 @@
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button><div class="tunes-split"><button type="button" id="tunesPrev">⏮ Prev</button><button type="button" id="tunesNext">Next ⏭</button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -316,6 +343,12 @@
     </form>
   </div>
 
+  <div class="social-dock" aria-label="Social links">
+    <a href="#" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="5"/><circle cx="12" cy="12.5" r="4"/><circle class="fill" cx="17.5" cy="7.5" r="1.3"/></svg></a>
+    <a href="#" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path class="fill" d="M10 9l6 3-6 3z"/></svg></a>
+    <a href="#" aria-label="Bandcamp" title="Bandcamp"><svg viewBox="0 0 24 24"><path d="M3 17L8 7h13l-5 10z"/><path d="M8 7l-2 10"/></svg></a>
+    <button type="button" id="sharePage" aria-label="Share this page" title="Share"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17" cy="5.5" r="2.6"/><circle cx="17" cy="18.5" r="2.6"/><path d="M8.3 10.8l6.4-4M8.3 13.2l6.4 4"/></svg></button>
+  </div>
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
 
   <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues. Support the scene</span></footer>
@@ -821,7 +854,7 @@ function render(){
 /* ---------------- events ---------------- */
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
 $("#newsletterText").innerHTML = hand("Joint the newsletter");
-let currentTunes = null;
+let currentTunes = null; let currentTunesId = null;
 $("#langBanner").addEventListener("click", e => {
   if (e.target.closest("#google_translate_element")) return;
   if (!window.__translateLoaded){
@@ -843,24 +876,36 @@ document.addEventListener("pointerdown", e => {
 $("#tunesPlay").addEventListener("click", () => { if (currentTunes) currentTunes.play(); });
 $("#tunesPause").addEventListener("click", () => { if (currentTunes) currentTunes.pause(); });
 $("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTunes.pause(); currentTunes.currentTime = 0; } });
+function playTunesRecord(r){
+  stashAudio();
+  let a = audioNodes[r.id];
+  if (!a){ a=document.createElement("audio"); a.controls=true; a.preload="none"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
+  if (!a.isConnected) $("#audioVault").appendChild(a);
+  Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused) x.pause(); });
+  currentTunes=a; currentTunesId=r.id;
+  $("#tunesNow").innerHTML = hand("Live: " + r.artist + " — " + r.title);
+  $("#tunesControls").classList.add("open");
+  a.play();
+}
+function stepTunes(dir){
+  const pool=RECORDS.filter(r=>r.published && (r.playbackUrl||r.audioUrl));
+  if(!pool.length) return;
+  let i=pool.findIndex(r=>r.id===currentTunesId);
+  i = i<0 ? 0 : (i+dir+pool.length)%pool.length;
+  playTunesRecord(pool[i]);
+}
+$("#tunesNext").addEventListener("click",()=>stepTunes(1));
+$("#tunesPrev").addEventListener("click",()=>stepTunes(-1));
+$("#sharePage").addEventListener("click", async () => {
+  const data={title:"Melting Tapes",text:"Raw full concerts — Melting Tapes",url:location.href};
+  if (navigator.share){ try{ await navigator.share(data); }catch{} }
+  else { try{ await navigator.clipboard.writeText(location.href); $("#sharePage").title="Link copied!"; }catch{} }
+});
 document.addEventListener("click", e => {
   if (e.target.closest("#tunesBanner")){
     const pool = RECORDS.filter(r => r.published && (r.playbackUrl || r.audioUrl));
     if (!pool.length) return;
-    const r = pool[Math.floor(Math.random() * pool.length)];
-    stashAudio();
-    let a = audioNodes[r.id];
-    if (!a){
-      a = document.createElement("audio");
-      a.controls = true; a.preload = "none"; a.dataset.audioId = r.id;
-      a.src = r.playbackUrl || r.audioUrl;
-      audioNodes[r.id] = a;
-    }
-    if (!a.isConnected) $("#audioVault").appendChild(a);
-    Object.values(audioNodes).forEach(x => { if (x !== a && !x.paused) x.pause(); });
-    currentTunes = a;
-    $("#tunesControls").classList.add("open");
-    a.play();
+    playTunesRecord(pool[Math.floor(Math.random() * pool.length)]);
     return;
   }
 
