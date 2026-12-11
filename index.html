@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v6-kosmetika-artwork -->
+<!-- melting-tapes-aesthetic-v7-robust-title-fit -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -309,27 +309,52 @@ function handEl(text, cls){
   return `<span class="hand ${cls || ""}">${hand(text)}</span>`;
 }
 /* Shrink-to-fit: keep every title/highlight on ONE line at any width.
-   Measure the real text with a Range, never el.scrollWidth: scrollWidth
-   includes the absolutely-positioned glitch ::before/::after layers, and
-   while a glitch animation is running those layers are translated a few
-   px sideways, so scrollWidth stays > clientWidth at EVERY font size and
-   the shrink loop ran away to the 9px floor, leaving a tiny stuck title
-   (seen on reload while hovering the masthead, when the hover glitch was
-   active as fonts.ready fired fitAll). A Range over the child nodes
-   excludes the pseudo layers, so the measurement is identical whether or
-   not a glitch is mid-animation. */
+   v7 root-cause fix: every .fit element is also .glitch, and
+   .glitch{display:inline-block} makes it SHRINK-TO-FIT -- its clientWidth
+   is its own content width. The old loop compared the text width against
+   that self-referential width, so any small excess (rotated/scaled letter
+   spans widening the Range rect, or a wider fallback font before
+   Permanent Marker swaps in) made each 1px shrink also shrink the target
+   by the same proportion: the loop chased itself down toward the 9px
+   floor and stuck there, intermittently, depending on font-load timing.
+   Fix: fit against the width actually AVAILABLE from the nearest
+   constraining ancestor (block/flex/grid/button), skipping shrink-to-fit
+   inline-block strips in between (their padding/border is subtracted).
+   Always recompute from the CSS base size (inline fontSize reset first),
+   so refits can grow back to full size, never only shrink. */
+function fitAvailable(el){
+  const horiz = cs => parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+                    + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  let subtract = horiz(getComputedStyle(el));
+  let node = el;
+  while (node.parentElement){
+    const parent = node.parentElement;
+    const pcs = getComputedStyle(parent);
+    const shrinkToFit = (pcs.display === "inline-block" || pcs.display === "inline")
+                        && parent.tagName !== "BUTTON";
+    if (shrinkToFit){ subtract += horiz(pcs); node = parent; continue; }
+    /* constraining ancestor: its content box is the available width */
+    return parent.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - subtract;
+  }
+  return Infinity;
+}
 function fitAll(){
   document.querySelectorAll(".fit").forEach(el => {
-    el.style.fontSize = "";
-    const cs = getComputedStyle(el);
-    const cap = parseFloat(cs.fontSize);
-    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    el.style.fontSize = "";                       /* always from CSS base size: can grow back */
+    const cap = parseFloat(getComputedStyle(el).fontSize);
+    const avail = fitAvailable(el);
+    if (!isFinite(avail) || avail < 40) return;   /* hidden/unlaid-out: leave CSS size */
     const range = document.createRange();
-    range.selectNodeContents(el);
-    let size = cap;
-    while (size > 9 && range.getBoundingClientRect().width > el.clientWidth - pad + 0.5){
-      size -= 1;
+    range.selectNodeContents(el);                 /* Range excludes glitch pseudo-layers */
+    let w = range.getBoundingClientRect().width;
+    if (w > avail + 1){
+      let size = Math.max(9, Math.floor(cap * avail / w));
       el.style.fontSize = size + "px";
+      w = range.getBoundingClientRect().width;    /* one verification pass */
+      if (w > avail + 1 && size > 9){
+        size = Math.max(9, Math.floor(size * avail / w));
+        el.style.fontSize = size + "px";
+      }
     }
     range.detach();
   });
@@ -595,10 +620,20 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
     const card = document.getElementById(hash);
     if (card) setTimeout(() => card.scrollIntoView({block:"start"}), 60);
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
-  /* Belt and braces: refit once the 0.6s load/hover glitch has settled, so
-     the title always ends at normal size even if hover was active at load. */
-  setTimeout(fitAll, 700);
+  /* Refit at every point layout/font state can change. fitAll is
+     idempotent and recomputes from the CSS base size, so extra calls
+     can only restore full size, never shrink further. fonts.ready alone
+     can resolve before Permanent Marker has actually swapped in, so
+     also wait on the specific face and on loadingdone. */
+  if (document.fonts){
+    if (document.fonts.ready) document.fonts.ready.then(fitAll);
+    if (document.fonts.load) document.fonts.load('76px "Permanent Marker"').then(fitAll).catch(() => {});
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
+  }
+  window.addEventListener("load", fitAll);
+  requestAnimationFrame(fitAll);
+  setTimeout(fitAll, 700);    /* after the 0.6s load/hover glitch settles */
+  setTimeout(fitAll, 1600);   /* after late font swap / large images settle */
 })();
 </script>
 </body>
