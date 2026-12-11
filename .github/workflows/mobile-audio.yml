@@ -51,12 +51,25 @@ jobs:
             exit 1
           fi
 
+      - name: Build Kosmetika playback copy if missing
+        run: |
+          set -euo pipefail
+          OUT="audio/kosmetika-fuerth-2026.m4a"
+          if [ -f "$OUT" ]; then
+            echo "Kosmetika playback copy already exists, nothing to do."
+            exit 0
+          fi
+          mkdir -p audio
+          curl -fL --retry 3 -o /tmp/kosmetika.wav "https://github.com/xfuzzx/melting-tapes/releases/download/kosmetika-f%C3%BCrth-2026/Kosmetika.-.Live.%40.KunstKeller.o27.Furth.DE.09.12.2026.full.show.recording.WAV"
+          ffmpeg -y -i /tmp/kosmetika.wav -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
+          ls -lh "$OUT"
+
       - name: Commit playback copy
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/fuzz-so36-2023.m4a
+          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
