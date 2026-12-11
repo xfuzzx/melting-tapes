@@ -763,11 +763,11 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   render();
   /* Restart the 0.6s title glitch after first paint so it is actually
      seen on refresh, not spent during page parse/font loading. */
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
     document.querySelectorAll(".glitch-load").forEach(el => {
       el.classList.remove("glitch-load"); void el.offsetWidth; el.classList.add("glitch-load");
     });
-  }));
+  }, 120)));
   if (hash){
     const card = document.getElementById(hash);
     if (card) setTimeout(() => card.scrollIntoView({block:"start"}), 60);
