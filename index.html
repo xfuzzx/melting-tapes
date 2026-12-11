@@ -235,6 +235,13 @@
   .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
   .contribution{text-align:center;margin:26px auto 6px;padding:18px 16px;max-width:560px;transform:rotate(-.4deg)}
   .contribution h3{margin:0 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.15}
+  .comments{margin-top:14px;text-align:left}
+  .comment{border:2px solid var(--ink);background:var(--paper);padding:8px 12px;margin:8px 0;transform:rotate(-.3deg)}
+  .comment .who{font-size:15px}
+  .comment .when{opacity:.65;font-size:13px}
+  .comment p{margin:4px 0;font-size:17px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .comment-form{display:grid;gap:8px;margin-top:10px}
+  .comment-form input,.comment-form textarea{font-family:var(--type);font-size:17px;padding:9px 11px;border:2px solid var(--ink);background:#fff;color:#111;width:100%;box-sizing:border-box}
   footer{text-align:center;margin-top:8px}
   footer .strip{display:inline-block;padding:9px 18px;transform:rotate(.5deg);font-size:16.5px}
   @media (max-width:520px){
@@ -585,8 +592,10 @@ function cardHTML(r){
       <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
       ${download}
       ${setlistBtn}
+      <button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment</button>
     </div>
     ${setlist}
+    ${commentsOpen[r.id] ? commentsHTML(r) : ""}
     <div class="player">${player}</div>
   </article>`;
 }
@@ -601,8 +610,49 @@ function tileHTML(r){
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
+    <div class="actions"><button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment</button></div>
+    ${commentsOpen[r.id] ? commentsHTML(r) : ""}
     <div class="player">${player}</div>
   </article>`;
+}
+const COMMENTS_API = "https://melting-tapes-comments.bandcom.workers.dev";
+const TURNSTILE_SITEKEY = "0x4AAAAAAGrduwf2rBuyxivO";
+const commentsOpen = {}, commentsCache = {};
+function commentsHTML(r){
+  const list = commentsCache[r.id];
+  const items = list === undefined
+    ? `<p class="hl hl-load">Loading comments…</p>`
+    : list.length
+      ? list.map(c => `<div class="comment"><span class="who hand">${esc(c.name)}</span> <span class="when">${esc(String(c.created_at).slice(0,10))}</span><p>${esc(c.body)}</p></div>`).join("")
+      : `<p class="hl hl-load">No comments yet — be the first!</p>`;
+  return `<div class="comments" data-comments="${esc(r.id)}">
+    ${items}
+    <form class="comment-form" data-comment-form="${esc(r.id)}">
+      <input name="name" type="text" maxlength="60" placeholder="Your name (optional)" autocomplete="name">
+      <textarea name="body" maxlength="1000" rows="3" placeholder="Write a comment…" required></textarea>
+      <div class="cf-turnstile" data-sitekey="${TURNSTILE_SITEKEY}"></div>
+      <button class="btn strip hl" type="submit">Post comment</button>
+      <p class="contact-status" data-comment-status role="status" aria-live="polite"></p>
+    </form>
+  </div>`;
+}
+async function loadComments(id){
+  try{
+    const res = await fetch(`${COMMENTS_API}/comments?item=${encodeURIComponent(id)}`);
+    const data = await res.json();
+    commentsCache[id] = data.comments || [];
+  }catch{ commentsCache[id] = []; }
+  if (commentsOpen[id]) render();
+}
+function loadTurnstile(){
+  if (window.turnstile || document.querySelector('script[src*="turnstile"]')) {
+    if (window.turnstile) document.querySelectorAll(".cf-turnstile:empty").forEach(el => turnstile.render(el));
+    return;
+  }
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
 }
 function pagesHTML(total){
   const pages = pageCountFor(total);
@@ -764,8 +814,17 @@ document.addEventListener("click", e => {
   const pg = e.target.closest("[data-page]");
   if (pg){ page = Number(pg.dataset.page); render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
 
+  const commentBtn = e.target.closest("[data-comment-btn]");
+  if (commentBtn){
+    const id = commentBtn.dataset.commentBtn;
+    commentsOpen[id] = !commentsOpen[id];
+    render();
+    if (commentsOpen[id]){ loadTurnstile(); if (commentsCache[id] === undefined) loadComments(id); }
+    return;
+  }
+
   const tile = e.target.closest("[data-tile]");
-  if (tile && !e.target.closest("audio")){
+  if (tile && !e.target.closest("audio") && !e.target.closest(".comments")){
     const id = tile.dataset.tile;
     const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
     section = "all"; query = ""; $("#search").value = "";
@@ -795,6 +854,25 @@ $("#search").addEventListener("input", e => { query = e.target.value.trim(); pag
 /* contact form -> formto (JSON). The endpoint is an alias: no email
    address of Juri's appears anywhere on the page. */
 document.addEventListener("submit", async e => {
+  const cf = e.target.closest ? e.target.closest("[data-comment-form]") : null;
+  if (cf){
+    e.preventDefault();
+    const id = cf.dataset.commentForm;
+    const status = cf.querySelector("[data-comment-status]");
+    const tokenEl = cf.querySelector('[name="cf-turnstile-response"]');
+    status.textContent = "Posting…";
+    try{
+      const res = await fetch(`${COMMENTS_API}/comments`, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({item: id, name: cf.name.value, body: cf.body.value, turnstileToken: tokenEl ? tokenEl.value : ""})
+      });
+      const data = await res.json().catch(() => ({}));
+      status.textContent = res.ok ? (data.message || "Thanks!") : (data.error || "Something went wrong, try again.");
+      if (res.ok) cf.body.value = "";
+    }catch{ status.textContent = "Something went wrong, try again."; }
+    if (window.turnstile) turnstile.reset();
+    return;
+  }
   if (e.target.id !== "contactForm") return;
   e.preventDefault();
   const form = e.target;
