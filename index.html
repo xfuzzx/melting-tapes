@@ -228,11 +228,15 @@
   .contact .founder-photo .tape.ftl{width:70px;aspect-ratio:2.65;top:-11px;left:-15px;transform:rotate(-38deg)}
   .contact .founder-photo .tape.ftr{width:70px;aspect-ratio:2.65;top:-11px;right:-15px;left:auto;transform:rotate(38deg) scaleX(-1)}
   .empty{position:relative;padding:28px 22px;text-align:center;transform:rotate(-.5deg);margin-bottom:30px;font-size:20px;line-height:1.6}
-  .tunes-banner{position:fixed;right:0;top:38%;z-index:60;width:44px;min-height:152px;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(1.2deg);cursor:pointer;padding:24px 4px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--marker)}
-  .tunes-banner .tunes-tape{position:absolute;left:-8px;width:58px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
-  .tunes-banner .tunes-tape.top{top:-10px;background-image:var(--tape1);transform:rotate(-6deg)}
-  .tunes-banner .tunes-tape.bottom{bottom:-10px;background-image:var(--tape2);transform:rotate(174deg)}
-  .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
+  .tunes-banner{position:fixed;right:0;top:38%;z-index:60;width:36px;min-height:124px;background:#050505;color:#fff;border:2px solid #000;box-shadow:-3px 4px 0 rgba(0,0,0,.45);transform:rotate(1.2deg);cursor:pointer;padding:20px 3px 8px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--marker)}
+  .tunes-banner .tunes-tape{position:absolute;left:-7px;width:48px;aspect-ratio:2.65;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+  .tunes-banner .tunes-tape.top{top:-8px;background-image:var(--tape1);transform:rotate(-6deg)}
+  .tunes-banner .tunes-tape.bottom{bottom:-8px;background-image:var(--tape2);transform:rotate(174deg)}
+  .tunes-banner .tunes-text{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;letter-spacing:.01em;text-transform:uppercase;text-shadow:0 0 1px #fff,1px 1px 0 rgba(255,255,255,.35)}
+  .lang-banner{position:fixed;left:8px;top:8px;z-index:60;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.45);transform:rotate(-1deg);padding:3px 6px;font-family:var(--marker);font-size:13px}
+  .lang-banner select{font-family:var(--marker);font-size:13px;border:none;background:#fff;color:#111;max-width:118px}
+  .goog-te-banner-frame{display:none!important}
+  body{top:0!important}
   .contribution{text-align:center;margin:26px auto 6px;padding:18px 16px;max-width:560px;transform:rotate(-.4deg)}
   .contribution h3{margin:0 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.15}
   .comments{margin-top:14px;text-align:left}
@@ -279,6 +283,7 @@
 
   <main id="main"></main>
   <div id="audioVault" hidden></div>
+  <div class="lang-banner" aria-label="Language"><span>🌐</span><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
 
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
@@ -983,6 +988,15 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   setTimeout(fitAll, 700);    /* after the 0.6s load/hover glitch settles */
   setTimeout(fitAll, 1600);   /* after late font swap / large images settle */
 })();
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({
+    pageLanguage: "en",
+    includedLanguages: "en,de,it,fr,es,pt,nl,pl,cs,sk,hu,ro,bg,hr,sl,sr,uk,ru,el,tr,ar,he,fa,hi,ja,ko,zh-CN,zh-TW,vi,th,id,sv,da,no,fi,et,lv,lt,ca,eu,gl,ga,cy,is,mt,sq,mk,bs,hy,ka,az,kk,uz,ur,bn,ta,te,ml,mr,pa,gu,kn,am,sw,ha,yo,ig,zu,af,tl,ms,my,km,lo,ne,si,ps,ku,la,eo",
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+    autoDisplay: false
+  }, "google_translate_element");
+}
 </script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
