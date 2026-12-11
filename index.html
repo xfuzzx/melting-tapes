@@ -592,7 +592,7 @@ function cardHTML(r){
       <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
       ${download}
       ${setlistBtn}
-      <button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment</button>
+      <button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
     </div>
     ${setlist}
     ${commentsOpen[r.id] ? commentsHTML(r) : ""}
@@ -789,6 +789,7 @@ function render(){
          </section>`;
     /* fetch like counts for the cards on screen */
     pageSlice(list, page).forEach(r => { paintLike(r.id); loadLikeCount(r); });
+    loadCommentCounts();
   }
   restoreAudio();
   fitAll();
