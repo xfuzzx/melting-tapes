@@ -208,6 +208,8 @@
   .contact{position:relative;padding:24px 20px;margin-bottom:30px;transform:rotate(-.3deg)}
   .contact h2{margin:0 0 14px;font-size:clamp(34px,8.5vw,54px);line-height:1.15}
   .contact p{line-height:1.7;font-size:19px}
+  .interzine-sub{margin:26px 0}
+  .interzine-sub h3{margin:0 0 6px;font-size:clamp(28px,7vw,42px);line-height:1.15}
   /* contact form (formto) — same paper-strip style, inputs >=16px so iOS doesn't zoom */
   .contact-form{display:grid;gap:14px;margin:20px 0;max-width:560px}
   .contact-form label{display:grid;gap:6px;font-size:17.5px;line-height:1.4}
@@ -248,7 +250,7 @@
       <span class="tape tl v1"></span><span class="tape tr v2"></span>
       <h1 class="hand oneline fit glitch glitch-load" id="mastheadTitle" data-text="MELTING TAPES">MELTING TAPES</h1>
     </div>
-    <div><p class="blurb strip hl hl-load">A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx</p></div>
+    <div><p class="blurb strip hl hl-load">Raw full concerts, recorded by me in the crowd — no edits, no polish, just the night as it happened. A DIY non-profit project keeping live music real. Turn it up loud! Headphones on — xx</p></div>
     <div><span class="stats strip hl hl-load oneline" id="stats"></span></div>
   </header>
 
@@ -266,7 +268,7 @@
 
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
 
-  <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues. Let's support the scene for good !</span></footer>
+  <footer><span class="strip hl hl-load">© All rights belong to the respective bands and venues. Support the scene</span></footer>
 </div>
 
 <script>
@@ -347,9 +349,7 @@ const COUNTER_BASE = "https://abacus.jasoncameron.dev";
 const SECTIONS = [
   { key: "library",   label: "Library" },
   { key: "all",       label: "All tapes" },
-  { key: "published", label: "Published" },
-  { key: "hidden",    label: "Hidden" },
-  { key: "interview", label: "Interview" },
+  { key: "interview", label: "InterZine" },
   { key: "contact",   label: "Contact / Info" }
 ];
 const PER_PAGE = 2;
@@ -631,11 +631,18 @@ function contactHTML(){
 }
 
 function interviewHTML(){
+  const sub = name => `
+    <div class="interzine-sub">
+      <h3 class="hand oneline fit glitch glitch-load" data-text="${name}">${hand(name)}</h3>
+      <p><span class="comingsoon strip hl hl-load oneline">Coming soon</span></p>
+    </div>`;
   return `
   <section class="contact strip">
     <span class="tape tl v7"></span><span class="tape tr v3"></span>
-    <h2 class="hand oneline fit glitch glitch-load" data-text="INTERVIEW">${hand("Interview")}</h2>
-    <p><span class="comingsoon strip hl hl-load oneline">Coming soon</span></p>
+    <h2 class="hand oneline fit glitch glitch-load" data-text="INTERZINE">${hand("InterZine")}</h2>
+    ${sub("INTERVIEWS")}
+    ${sub("REVIEWS")}
+    ${sub("FANZINE")}
   </section>`;
 }
 
