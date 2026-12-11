@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v4-seamless-bg -->
+<!-- melting-tapes-aesthetic-v5-glitch-fit-fix -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -307,16 +307,30 @@ function hand(text){
 function handEl(text, cls){
   return `<span class="hand ${cls || ""}">${hand(text)}</span>`;
 }
-/* Shrink-to-fit: keep every title/highlight on ONE line at any width. */
+/* Shrink-to-fit: keep every title/highlight on ONE line at any width.
+   Measure the real text with a Range, never el.scrollWidth: scrollWidth
+   includes the absolutely-positioned glitch ::before/::after layers, and
+   while a glitch animation is running those layers are translated a few
+   px sideways, so scrollWidth stays > clientWidth at EVERY font size and
+   the shrink loop ran away to the 9px floor, leaving a tiny stuck title
+   (seen on reload while hovering the masthead, when the hover glitch was
+   active as fonts.ready fired fitAll). A Range over the child nodes
+   excludes the pseudo layers, so the measurement is identical whether or
+   not a glitch is mid-animation. */
 function fitAll(){
   document.querySelectorAll(".fit").forEach(el => {
     el.style.fontSize = "";
-    const cap = parseFloat(getComputedStyle(el).fontSize);
+    const cs = getComputedStyle(el);
+    const cap = parseFloat(cs.fontSize);
+    const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const range = document.createRange();
+    range.selectNodeContents(el);
     let size = cap;
-    while (el.scrollWidth > el.clientWidth && size > 9){
+    while (size > 9 && range.getBoundingClientRect().width > el.clientWidth - pad + 0.5){
       size -= 1;
       el.style.fontSize = size + "px";
     }
+    range.detach();
   });
 }
 function fmtDate(iso){
@@ -581,6 +595,9 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
     if (card) setTimeout(() => card.scrollIntoView({block:"start"}), 60);
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  /* Belt and braces: refit once the 0.6s load/hover glitch has settled, so
+     the title always ends at normal size even if hover was active at load. */
+  setTimeout(fitAll, 700);
 })();
 </script>
 </body>
