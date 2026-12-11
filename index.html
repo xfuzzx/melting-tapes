@@ -262,6 +262,7 @@
   </div>
 
   <main id="main"></main>
+  <div id="audioVault" hidden></div>
 
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
 
@@ -649,6 +650,10 @@ function restoreAudio(){
     const kept = audioNodes[a.dataset.audioId];
     if (kept && kept !== a) a.replaceWith(kept);
   });
+  /* Players with no home in this section (Interview/Contact) stay in a
+     hidden in-page vault so the browser doesn't pause detached audio. */
+  const vault = $("#audioVault");
+  Object.values(audioNodes).forEach(a => { if (!a.isConnected) vault.appendChild(a); });
 }
 
 function render(){
