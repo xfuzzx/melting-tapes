@@ -610,14 +610,24 @@ function tileHTML(r){
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
-    <div class="actions"><button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment</button></div>
-    ${commentsOpen[r.id] ? commentsHTML(r) : ""}
+    <div class="actions"><button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button></div>
     <div class="player">${player}</div>
   </article>`;
 }
 const COMMENTS_API = "https://melting-tapes-comments.bandcom.workers.dev";
 const TURNSTILE_SITEKEY = "0x4AAAAAAGrduwf2rBuyxivO";
 const commentsOpen = {}, commentsCache = {};
+let commentCounts = null;
+async function loadCommentCounts(){
+  try{
+    const res = await fetch(`${COMMENTS_API}/comments/counts`);
+    const data = await res.json();
+    commentCounts = data.counts || {};
+  }catch{ commentCounts = {}; }
+  document.querySelectorAll("[data-comment-count]").forEach(el => {
+    el.textContent = commentCounts[el.dataset.commentCount] || 0;
+  });
+}
 function commentsHTML(r){
   const list = commentsCache[r.id];
   const items = list === undefined
@@ -644,13 +654,18 @@ async function loadComments(id){
   }catch{ commentsCache[id] = []; }
   if (commentsOpen[id]) render();
 }
+function renderTurnstile(){
+  if (!window.turnstile) return;
+  document.querySelectorAll(".cf-turnstile").forEach(el => {
+    if (!el.dataset.rendered){ el.dataset.rendered = "1"; turnstile.render(el, {sitekey: TURNSTILE_SITEKEY}); }
+  });
+}
 function loadTurnstile(){
-  if (window.turnstile || document.querySelector('script[src*="turnstile"]')) {
-    if (window.turnstile) document.querySelectorAll(".cf-turnstile:empty").forEach(el => turnstile.render(el));
-    return;
-  }
+  if (window.turnstile){ renderTurnstile(); return; }
+  if (document.querySelector('script[src*="turnstile"]')) return;
+  window.onTurnstileLoad = renderTurnstile;
   const s = document.createElement("script");
-  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
   s.async = true; s.defer = true;
   document.head.appendChild(s);
 }
@@ -756,6 +771,7 @@ function render(){
     main.innerHTML = list.length
       ? `<div class="grid">${list.map(tileHTML).join("")}</div>`
       : `<div class="empty strip hl hl-load">No tapes match. Try another search.</div>`;
+    loadCommentCounts();
   } else {
     const list = visibleRecords();
     const pages = pageCountFor(list.length);
@@ -814,6 +830,20 @@ document.addEventListener("click", e => {
   const pg = e.target.closest("[data-page]");
   if (pg){ page = Number(pg.dataset.page); render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
 
+  const commentLib = e.target.closest("[data-comment-library]");
+  if (commentLib){
+    const id = commentLib.dataset.commentLibrary;
+    const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
+    section = "all"; query = ""; $("#search").value = "";
+    page = Math.floor(Math.max(idx,0) / PER_PAGE) + 1;
+    commentsOpen[id] = true;
+    render(); loadTurnstile();
+    if (commentsCache[id] === undefined) loadComments(id);
+    const card = document.getElementById(id);
+    if (card) card.scrollIntoView({behavior:"smooth", block:"start"});
+    history.replaceState(null, "", "#" + id);
+    return;
+  }
   const commentBtn = e.target.closest("[data-comment-btn]");
   if (commentBtn){
     const id = commentBtn.dataset.commentBtn;
@@ -868,7 +898,7 @@ document.addEventListener("submit", async e => {
       });
       const data = await res.json().catch(() => ({}));
       status.textContent = res.ok ? (data.message || "Thanks!") : (data.error || "Something went wrong, try again.");
-      if (res.ok) cf.body.value = "";
+      if (res.ok){ cf.body.value = ""; delete commentsCache[id]; loadComments(id); }
     }catch{ status.textContent = "Something went wrong, try again."; }
     if (window.turnstile) turnstile.reset();
     return;
