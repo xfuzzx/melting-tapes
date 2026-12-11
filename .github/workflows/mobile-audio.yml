@@ -64,15 +64,34 @@ jobs:
           ffmpeg -y -i /tmp/kosmetika.wav -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
           ls -lh "$OUT"
 
+      - name: Build Angine de Poitrine playback copy if missing
+        run: |
+          set -euo pipefail
+          OUT="audio/angine-de-poitrine-hamburg-2026.m4a"
+          if [ -f "$OUT" ]; then
+            echo "Angine de Poitrine playback copy already exists, nothing to do."
+            exit 0
+          fi
+          mkdir -p audio
+          curl -fL --retry 3 -o /tmp/angine.mp3 "https://github.com/xfuzzx/melting-tapes/releases/download/angine-de-poitrine-hamburg-2026/ANGINE.DE.POITRINE.FULL-SHOW.AUDIO.RECORD.%40.HAMBURG.DE.GROSSE.FREIHEIT.36.28.10.2026.mp3"
+          ffmpeg -y -i /tmp/angine.mp3 -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
+          ls -lh "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+          SIZE=$(stat -c%s "$OUT")
+          if [ "$SIZE" -ge 100000000 ]; then
+            echo "File too large for repo: $SIZE"
+            exit 1
+          fi
+
       - name: Commit playback copy
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a
+          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a audio/angine-de-poitrine-hamburg-2026.m4a
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "Add mobile playback copy of FUZZ tape (AAC 160k, served by Pages)"
+          git commit -m "Add mobile playback copies (AAC 160k, served by Pages)"
           git push
