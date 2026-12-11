@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapes</title>
-<!-- melting-tapes-aesthetic-v15-title-home-footer -->
+<!-- melting-tapes-aesthetic-v16-contact-form-formto -->
 <meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapes">
@@ -195,6 +195,19 @@
   .contact{position:relative;padding:24px 20px;margin-bottom:30px;transform:rotate(-.3deg)}
   .contact h2{margin:0 0 14px;font-size:clamp(34px,8.5vw,54px);line-height:1.15}
   .contact p{line-height:1.7;font-size:19px}
+  /* contact form (formto) — same paper-strip style, inputs >=16px so iOS doesn't zoom */
+  .contact-form{display:grid;gap:14px;margin:20px 0;max-width:560px}
+  .contact-form label{display:grid;gap:6px;font-size:17.5px;line-height:1.4}
+  .contact-form input,.contact-form textarea{
+    width:100%;padding:11px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);
+    font-family:var(--type);font-size:17px;line-height:1.5;border-radius:0;
+  }
+  .contact-form textarea{min-height:140px;resize:vertical}
+  .contact-form input:focus,.contact-form textarea:focus{outline:3px dashed var(--ink);outline-offset:2px}
+  .contact-form .btn{justify-self:start;background:var(--paper);color:var(--ink)}
+  .contact-form .btn[disabled]{opacity:.55;cursor:wait}
+  .contact-status{font-size:17.5px;line-height:1.55;margin:0}
+  .contact-status:empty{display:none}
   .empty{position:relative;padding:28px 22px;text-align:center;transform:rotate(-.5deg);margin-bottom:30px;font-size:20px;line-height:1.6}
   footer{text-align:center;margin-top:8px}
   footer .strip{display:inline-block;padding:9px 18px;transform:rotate(.5deg);font-size:16.5px}
@@ -555,7 +568,19 @@ function contactHTML(){
     <h2 class="hand oneline fit glitch glitch-load" data-text="CONTACT / INFO">${hand("Contact / Info")}</h2>
     <p class="hl hl-load">A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx</p>
     <p>Every tape here is a full live show, recorded by hand and shared raw — no edits, no polish.</p>
-    <p><span class="comingsoon strip hl hl-load oneline">Contact details coming soon</span></p>
+    <form class="contact-form" id="contactForm" action="https://api.formto.io/f/3wq5byd06957" method="POST">
+      <label>Name
+        <input name="name" type="text" autocomplete="name" required>
+      </label>
+      <label>Email
+        <input name="email" type="email" autocomplete="email" required>
+      </label>
+      <label>Message
+        <textarea name="message" required></textarea>
+      </label>
+      <button class="btn strip hl" type="submit" id="contactSend">Send</button>
+      <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
+    </form>
     <p>© All rights belong to the respective bands and venues.</p>
   </section>`;
 }
@@ -645,6 +670,51 @@ document.addEventListener("click", e => {
   if (sl){ const id = sl.dataset.setlistBtn; setlistOpen[id] = !setlistOpen[id]; render(); return; }
 });
 $("#search").addEventListener("input", e => { query = e.target.value.trim(); page = 1; render(); });
+
+/* contact form -> formto (JSON). The endpoint is an alias: no email
+   address of Juri's appears anywhere on the page. */
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "contactForm") return;
+  e.preventDefault();
+  const form = e.target;
+  const status = $("#contactStatus");
+  const send = $("#contactSend");
+  const data = {
+    name: form.elements.name.value.trim(),
+    email: form.elements.email.value.trim(),
+    message: form.elements.message.value.trim()
+  };
+  if (!data.name || !data.email || !data.message){
+    status.textContent = "Please fill in your name, email and message.";
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
+    status.textContent = "Please enter a valid email address.";
+    return;
+  }
+  send.disabled = true;
+  send.textContent = "Sending…";
+  status.textContent = "";
+  try {
+    const res = await fetch("https://api.formto.io/f/3wq5byd06957", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const out = await res.json().catch(() => ({}));
+    if (res.ok && out.success){
+      form.reset();
+      status.textContent = "Thank you! Your message has been sent.";
+    } else {
+      status.textContent = out.error || "Something went wrong — please try again.";
+    }
+  } catch (err) {
+    status.textContent = "Could not send — check your connection and try again.";
+  } finally {
+    send.disabled = false;
+    send.textContent = "Send";
+  }
+});
 let resizeTimer;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitAll, 120); });
 
