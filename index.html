@@ -283,7 +283,7 @@
 
   <main id="main"></main>
   <div id="audioVault" hidden></div>
-  <div class="lang-banner" aria-label="Language"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element" style="display:none"></span></div>
+  <div class="lang-banner" aria-label="Language"><span>🌐</span><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
 
   <div class="wip-note" id="wipNote"><span class="strip hl hl-load">This build is a work in progress, still in its early stage — 12+ live shows will be uploaded in the coming days.</span></div>
@@ -987,19 +987,6 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   requestAnimationFrame(fitAll);
   setTimeout(fitAll, 700);    /* after the 0.6s load/hover glitch settles */
   setTimeout(fitAll, 1600);   /* after late font swap / large images settle */
-})();
-(function(){
-  const langs = [["en","English"],["de","Deutsch"],["it","Italiano"],["fr","Français"],["es","Español"],["pt","Português"],["nl","Nederlands"],["pl","Polski"],["cs","Čeština"],["sk","Slovenčina"],["hu","Magyar"],["ro","Română"],["bg","Български"],["hr","Hrvatski"],["sl","Slovenščina"],["sr","Српски"],["uk","Українська"],["ru","Русский"],["el","Ελληνικά"],["tr","Türkçe"],["ar","العربية"],["he","עברית"],["fa","فارسی"],["hi","हिन्दी"],["ja","日本語"],["ko","한국어"],["zh-CN","中文"],["vi","Tiếng Việt"],["th","ไทย"],["id","Indonesia"],["sv","Svenska"],["da","Dansk"],["no","Norsk"],["fi","Suomi"],["et","Eesti"],["lv","Latviešu"],["lt","Lietuvių"],["ca","Català"],["eu","Euskara"],["gl","Galego"],["ga","Gaeilge"],["cy","Cymraeg"],["is","Íslenska"],["mt","Malti"],["sq","Shqip"],["mk","Македонски"],["hy","Հայերեն"],["ka","ქართული"],["az","Azərbaycan"],["kk","Қазақша"],["uz","O'zbek"],["ur","اردو"],["bn","বাংলা"],["ta","தமிழ்"],["te","తెలుగు"],["ml","മലയാളം"],["mr","मराठी"],["pa","ਪੰਜਾਬੀ"],["gu","ગુજરાતી"],["kn","ಕನ್ನಡ"],["sw","Kiswahili"],["af","Afrikaans"],["tl","Tagalog"],["ms","Melayu"],["my","မြန်မာ"],["km","ខ្មែរ"],["lo","ລາວ"],["ne","नेपाली"],["si","සිංහල"],["ps","پښتو"],["ku","Kurdî"],["la","Latina"],["eo","Esperanto"]];
-  const sel = document.getElementById("langSelect");
-  const m = document.cookie.match(/googtrans=\/en\/([\w-]+)/);
-  langs.forEach(([code,name]) => { const o=document.createElement("option"); o.value=code; o.textContent=name; sel.appendChild(o); });
-  sel.value = m ? m[1] : "en";
-  sel.addEventListener("change", () => {
-    const v = sel.value === "en" ? "" : "/en/" + sel.value;
-    document.cookie = "googtrans=" + v + ";path=/";
-    document.cookie = "googtrans=" + v + ";path=/;domain=" + location.hostname;
-    location.reload();
-  });
 })();
 function googleTranslateElementInit(){
   new google.translate.TranslateElement({
