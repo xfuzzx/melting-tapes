@@ -53,7 +53,7 @@
   .tape{
     position:absolute; width:118px; aspect-ratio:2.65; z-index:3; pointer-events:none;
     background-image:var(--tape1); background-size:100% 100%; background-repeat:no-repeat; background-position:center;
-    filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));backface-visibility:hidden;will-change:transform;transform:translateZ(0);
   }
   .tape.v1{background-image:var(--tape1)} .tape.v2{background-image:var(--tape2)}
   .tape.v3{background-image:var(--tape3)} .tape.v4{background-image:var(--tape4)}
