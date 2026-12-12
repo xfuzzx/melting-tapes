@@ -958,9 +958,9 @@ $("#langBanner").addEventListener("click", e => {
     /* wavy black cable from bottom edge of screen to jack tail */
     const ex=jx, ey=jy+66, sx=Math.max(30,jx-260), sy=innerHeight+10, t=Date.now()/420;
     let d=`M ${sx} ${sy}`;
-    for(let i=1;i<=5;i++){ const f=i/5;
-      const px=sx+(ex-sx)*f + Math.sin(t+f*6)*34*(1-f*.55);
-      const py=sy+(ey-sy)*f + Math.cos(t*1.2+f*5)*20*(1-f*.5);
+    for(let i=1;i<=14;i++){ const f=i/14;
+      const px=sx+(ex-sx)*f + Math.sin(t+f*9)*58*(1-f*.6);
+      const py=sy+(ey-sy)*f + Math.cos(t*1.2+f*7)*30*(1-f*.55);
       d+=` L ${px.toFixed(1)} ${py.toFixed(1)}`; }
     cable.setAttribute("d",d); cableHi.setAttribute("d",d);
     requestAnimationFrame(anim); })();
