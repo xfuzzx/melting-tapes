@@ -907,6 +907,10 @@ $("#sharePage").addEventListener("click", async () => {
 });
 document.addEventListener("click", e => {
   if (e.target.closest("#tunesBanner")){
+    if ($("#tunesControls").classList.contains("open")){
+      $("#tunesControls").classList.remove("open");
+      return;
+    }
     const pool = RECORDS.filter(r => r.published && (r.playbackUrl || r.audioUrl));
     if (!pool.length) return;
     playTunesRecord(pool[Math.floor(Math.random() * pool.length)]);
