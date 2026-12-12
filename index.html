@@ -324,6 +324,12 @@
   }
   #jackCursor{width:47px;height:72px}
   @media (pointer:coarse){#jackCursor{position:fixed;left:0;top:0;z-index:999;pointer-events:none;opacity:0}}
+
+  .custom-player{display:flex;align-items:center;gap:10px;background:#050505;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.45);padding:8px 10px;transform:rotate(-.3deg)}
+  .custom-player audio{display:none}
+  .play-btn{font-family:var(--marker);font-size:18px;text-transform:uppercase;background:#fff;color:#111;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:5px 16px;cursor:pointer;box-shadow:2px 2px 0 rgba(255,255,255,.55);transform:rotate(-1deg);white-space:nowrap}
+  .custom-player input[type=range]{flex:1;accent-color:#fff;height:6px;cursor:pointer;min-width:60px}
+  .custom-player .ptime{font-family:var(--marker);color:#fff;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -653,12 +659,14 @@ function metaHTML(r){
   if (!r.published) bits.push(`<span class="hidden-tag hl hl-load">Hidden</span>`);
   return `<div class="meta">${bits.join("")}</div>`;
 }
+function playerHTML(r){
+  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}">▶ Play</button><input type="range" min="0" max="1000" value="0" data-seek="${esc(r.id)}" aria-label="Seek"><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
+}
 function cardHTML(r){
   const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
                  r.durationSec ? fmtDuration(r.durationSec) : "",
                  r.source ? "Source: " + r.source : ""].filter(Boolean).join(" · ");
-  const player = r.audioUrl
-    ? `<audio controls preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio>`
+  const player = r.audioUrl ? playerHTML(r)
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   const download = (r.downloadable && r.audioUrl)
     ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : "";
@@ -689,8 +697,7 @@ function cardHTML(r){
   </article>`;
 }
 function tileHTML(r){
-  const player = r.audioUrl
-    ? `<audio controls preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}" aria-label="Play ${esc(r.artist)}"></audio>`
+  const player = r.audioUrl ? playerHTML(r)
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   return `
   <article class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
@@ -873,6 +880,28 @@ function render(){
 }
 
 /* ---------------- events ---------------- */
+function fmtClock(sec){ sec=Math.max(0,Math.floor(sec||0)); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60; return (h?h+":":"")+m+":"+String(x).padStart(2,"0"); }
+function syncPlayer(a){
+  const id=a.dataset.audioId;
+  document.querySelectorAll(`[data-play-btn="${id}"]`).forEach(b=>b.textContent=a.paused?"▶ Play":"⏸ Pause");
+  document.querySelectorAll(`[data-seek="${id}"]`).forEach(r=>{ if(a.duration) r.value=Math.round(a.currentTime/a.duration*1000); });
+  document.querySelectorAll(`[data-ptime="${id}"]`).forEach(t=>t.textContent=fmtClock(a.currentTime)+(a.duration?" / "+fmtClock(a.duration):""));
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-play-btn]"); if(!b) return;
+  stashAudio();
+  const a=audioNodes[b.dataset.playBtn] || document.querySelector(`audio[data-audio-id="${b.dataset.playBtn}"]`);
+  if(!a) return;
+  if(a.paused){ Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();}); a.play(); } else a.pause();
+  syncPlayer(a);
+});
+document.addEventListener("input",e=>{
+  const r=e.target.closest("[data-seek]"); if(!r) return;
+  stashAudio(); const a=audioNodes[r.dataset.seek];
+  if(a && a.duration) a.currentTime=r.value/1000*a.duration;
+});
+["play","pause","timeupdate","loadedmetadata","ended"].forEach(ev=>
+  document.addEventListener(ev,e=>{ if(e.target.matches && e.target.matches("audio[data-audio-id]")) syncPlayer(e.target); },true));
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
 $("#newsletterText").innerHTML = hand("Join the newsletter");
 let currentTunes = null; let currentTunesId = null;
@@ -916,7 +945,7 @@ $("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTune
 function playTunesRecord(r){
   stashAudio();
   let a = audioNodes[r.id];
-  if (!a){ a=document.createElement("audio"); a.controls=true; a.preload="none"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
+  if (!a){ a=document.createElement("audio"); a.preload="none"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
   if (!a.isConnected) $("#audioVault").appendChild(a);
   Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused) x.pause(); });
   currentTunes=a; currentTunesId=r.id;
