@@ -770,7 +770,7 @@ function tileHTML(r){
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
     <div class="actions">
-      <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> Like · <span data-like-count="${esc(r.id)}">—</span></button>
+      <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span></button>
       ${r.notes ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : ""}
       ${(r.downloadable && r.audioUrl) ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : ""}
       <button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
