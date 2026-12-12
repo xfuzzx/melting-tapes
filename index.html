@@ -413,6 +413,11 @@
   #mastheadHome:hover #mastheadTitle{animation:glitchStrong .6s steps(1,end) infinite}
   #mastheadHome:hover #mastheadTitle::before{animation:glitchAh .6s steps(1,end) infinite;color:#000;text-shadow:4px 0 #f00}
   #mastheadHome:hover #mastheadTitle::after{animation:glitchBh .6s steps(1,end) infinite;color:#f00;text-shadow:-4px 0 #000}
+
+  .custom-player .wave{order:1}
+  .custom-player .ptime{order:2}
+  .custom-player .play-btn{order:3;margin-left:auto;font-family:var(--marker)}
+  @media (max-width:640px){.custom-player .wave{order:1;flex:1 1 100%}.custom-player .ptime{order:2}.custom-player .play-btn{order:3}}
 </style>
 </head>
 <body>
@@ -698,7 +703,7 @@ function visibleRecords(){
   if(filterYear) list=list.filter(r=>(r.date||"").startsWith(filterYear));
   if(filterCity) list=list.filter(r=>(r.city||"").toLowerCase().includes(filterCity));
   if(filterGenre) list=list.filter(r=>(r.genre||"").toLowerCase().includes(filterGenre));
-  if(filterSort==="new") list=[...list].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  if(!filterSort||filterSort==="new") list=[...list].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   if(filterSort==="old") list=[...list].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   if(filterSort==="az") list=[...list].sort((a,b)=>a.artist.localeCompare(b.artist));
   if (section === "published") list = list.filter(r => r.published);
@@ -802,8 +807,7 @@ function cardHTML(r){
                  r.source ? "Source: " + r.source : ""].filter(Boolean).join(" · ");
   const player = r.audioUrl ? playerHTML(r)
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
-  const download = (r.downloadable && r.audioUrl)
-    ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : "";
+  const download = "";
   const setlistBtn = r.notes
     ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : "";
   const setlist = (r.notes && setlistOpen[r.id])
@@ -845,7 +849,7 @@ function tileHTML(r){
     <div class="actions">
       <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span></button>
       ${r.notes ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : ""}
-      ${(r.downloadable && r.audioUrl) ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : ""}
+      
       <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
       <button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
     </div>
