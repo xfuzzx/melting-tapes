@@ -354,8 +354,8 @@
   #installApp{position:fixed;left:50%;transform:translateX(-50%) rotate(-1deg);bottom:68px;z-index:90;font-family:var(--marker);font-size:11px;display:flex;align-items:center;gap:5px;text-transform:uppercase;background:#fff;color:#111;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:4px 10px;box-shadow:2px 2px 0 rgba(0,0,0,.5);cursor:pointer}
   #installApp img{width:16px;height:16px}
 
-  .social-dock,#installApp,#notifyBtn,.lang-banner{transition:opacity .25s ease}
-  body.scrolling .social-dock,body.scrolling #installApp,body.scrolling #notifyBtn,body.scrolling .lang-banner{opacity:0;pointer-events:none}
+  .social-dock,#installApp,#notifyBtn,.lang-banner,#invertBtn,#featuresBtn,#featuresPanel{transition:opacity .25s ease}
+  body.scrolling .social-dock,body.scrolling #installApp,body.scrolling #notifyBtn,body.scrolling .lang-banner,body.scrolling #invertBtn,body.scrolling #featuresBtn,body.scrolling #featuresPanel{opacity:0;pointer-events:none}
 
   #notifyBtn{position:fixed;left:50%;transform:translateX(-50%) rotate(1deg);bottom:104px;z-index:90;font-family:var(--marker);font-size:11px;text-transform:uppercase;background:#050505;color:#fff;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:4px 10px;box-shadow:2px 2px 0 rgba(0,0,0,.5);cursor:pointer}
 
@@ -1256,7 +1256,7 @@ function googleTranslateElementInit(){
 }
 </script>
 <button id="invertBtn" type="button" aria-label="Invert colours">◐ Invert</button>
-<button id="featuresBtn" type="button" aria-expanded="false">⚙ Features</button>
+<button id="featuresBtn" type="button" aria-expanded="false">⚙ Extra features</button>
 <div id="featuresPanel">
   <button type="button" id="randomTape">🎲 Random tape</button>
   <label class="hand">Speed <select id="speedSel"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
