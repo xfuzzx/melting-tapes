@@ -364,6 +364,11 @@
   .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
   .filters select{font-family:var(--marker);font-size:14px;text-transform:uppercase;background:#fff;color:#111;border:2px solid #000;padding:5px 8px;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
   .setlist button.seek{font-family:var(--marker);background:#111;color:#fff;border:2px solid #000;padding:1px 8px;cursor:pointer;transform:rotate(-1deg)}
+
+  .wave{position:relative;flex:1;height:34px;min-width:60px;cursor:pointer;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 7px);opacity:.9}
+  .wave::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#050505 30% 70%,transparent 70%)}
+  .wave .wavefill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,60,60,.55);pointer-events:none}
+  .artist{cursor:pointer}
 </style>
 </head>
 <body>
@@ -708,7 +713,7 @@ function metaHTML(r){
   return `<div class="meta">${bits.join("")}</div>`;
 }
 function playerHTML(r){
-  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><input type="range" min="0" max="1000" value="0" data-seek="${esc(r.id)}" aria-label="Seek"><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
+  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><div class="wave" data-wave="${esc(r.id)}" role="slider" aria-label="Seek waveform"><span class="wavefill" data-wavefill="${esc(r.id)}"></span></div><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
 }
 function cardHTML(r){
   const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
@@ -725,7 +730,7 @@ function cardHTML(r){
   return `
   <article class="card strip" id="${esc(r.id)}">
     <span class="tape tl v1"></span><span class="tape tr v2"></span>
-    <div><span class="artist strip oneline fit glitch glitch-load" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span></div>
+    <div><span class="artist strip oneline fit glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span></div>
     <h2 class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}</h2>
     ${metaHTML(r)}
     ${artworkHTML(r)}
@@ -750,7 +755,7 @@ function tileHTML(r){
   return `
   <article class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
     <span class="tape tl v4"></span>
-    <span class="artist strip glitch glitch-load" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>
+    <span class="artist strip glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
@@ -901,7 +906,12 @@ function render(){
   } else if (section === "library"){
     const list = visibleRecords();
     main.innerHTML = list.length
-      ? `<div class="grid">${list.map(tileHTML).join("")}</div>`
+      ? `<div class="grid">${list.map(tileHTML).join("")}</div>
+         <section class="contribution strip" style="margin-top:26px"><span class="tape tl v3"></span>
+           <h3 class="hand oneline fit glitch glitch-load" data-text="GUESTBOOK">${hand("Guestbook")}</h3>
+           <button class="btn strip hl" type="button" data-comment-btn="guestbook">💬 Sign the guestbook · <span data-comment-count="guestbook">—</span></button>
+           ${commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""}
+         </section>`
       : `<div class="empty strip hl hl-load">No tapes match. Try another search.</div>`;
     loadCommentCounts();
   } else {
@@ -931,6 +941,7 @@ function fmtClock(sec){ sec=Math.max(0,Math.floor(sec||0)); const h=Math.floor(s
 function syncPlayer(a){
   const id=a.dataset.audioId;
   document.querySelectorAll(`[data-play-btn="${id}"]`).forEach(b=>b.innerHTML=a.paused?'<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg>'+" Play":'<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg>'+" Pause");
+  document.querySelectorAll(`[data-wavefill="${id}"]`).forEach(w=>{ if(a.duration) w.style.width=(a.currentTime/a.duration*100)+"%"; });
   document.querySelectorAll(`[data-seek="${id}"]`).forEach(r=>{ if(a.duration) r.value=Math.round(a.currentTime/a.duration*1000); });
   document.querySelectorAll(`[data-ptime="${id}"]`).forEach(t=>t.textContent=fmtClock(a.currentTime)+(a.duration?" / "+fmtClock(a.duration):""));
 }
@@ -1253,6 +1264,10 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
   on("#filterYear",v=>filterYear=v); on("#filterCity",v=>filterCity=v);
   on("#filterGenre",v=>filterGenre=v); on("#filterSort",v=>filterSort=v);
   document.addEventListener("click",e=>{
+    const band=e.target.closest("[data-band]");
+    if(band){ query=band.dataset.band; const si=document.querySelector("#search"); if(si) si.value=query; section="all"; page=1; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+    const wave=e.target.closest("[data-wave]");
+    if(wave){ stashAudio(); const a=audioNodes[wave.dataset.wave]; if(a&&a.duration){ const r=wave.getBoundingClientRect(); a.currentTime=(e.clientX-r.left)/r.width*a.duration; a.play(); } return; }
     const b=e.target.closest("[data-seek-to]"); if(!b) return;
     stashAudio(); const a=audioNodes[b.dataset.seekTo]; if(!a) return;
     a.currentTime=+b.dataset.sec; a.play();
