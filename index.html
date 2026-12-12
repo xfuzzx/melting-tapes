@@ -330,6 +330,10 @@
   .play-btn{font-family:var(--marker);font-size:18px;text-transform:uppercase;background:#fff;color:#111;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:5px 16px;cursor:pointer;box-shadow:2px 2px 0 rgba(255,255,255,.55);transform:rotate(-1deg);white-space:nowrap}
   .custom-player input[type=range]{flex:1;accent-color:#fff;height:6px;cursor:pointer;min-width:60px}
   .custom-player .ptime{font-family:var(--marker);color:#fff;font-size:14px;white-space:nowrap}
+
+  .tile .custom-player{flex-wrap:wrap;gap:6px}
+  .tile .ptime{font-size:12px}
+  .tile .play-btn{font-size:15px;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -876,6 +880,7 @@ function render(){
     loadCommentCounts();
   }
   restoreAudio();
+  Object.values(audioNodes).forEach(a=>{ if(typeof syncPlayer==='function') syncPlayer(a); });
   fitAll();
 }
 
@@ -1018,7 +1023,7 @@ document.addEventListener("click", e => {
   }
 
   const tile = e.target.closest("[data-tile]");
-  if (tile && !e.target.closest("audio") && !e.target.closest(".comments")){
+  if (tile && !e.target.closest("audio") && !e.target.closest(".comments") && !e.target.closest(".custom-player")){
     const id = tile.dataset.tile;
     const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
     section = "all"; query = ""; $("#search").value = "";
