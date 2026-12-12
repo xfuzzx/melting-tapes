@@ -398,6 +398,10 @@
   .tile .artist{display:inline-block;vertical-align:middle}
   .tile .actions .btn{font-size:11px;padding:3px 5px}
   .tunes-controls button{white-space:nowrap}
+
+  #mastheadTitle.glitch-load{animation:titleJitter .6s steps(1,end) 1}
+  #mastheadTitle.glitch-load::before{animation:glitchA .6s steps(1,end) 1;color:#000;text-shadow:4px 0 #fff}
+  #mastheadTitle.glitch-load::after{animation:glitchB .6s steps(1,end) 1;color:#fff;text-shadow:-4px 0 #000}
 </style>
 </head>
 <body>
@@ -1240,7 +1244,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 (function init(){
   $("#mastheadTitle").innerHTML = hand("Melting Tapes");
 (function(){ const t=$("#mastheadTitle"); const go=()=>{ t.classList.remove("glitch-load"); void t.offsetWidth; t.classList.add("glitch-load"); };
-  if(document.readyState==="complete") requestAnimationFrame(go); else addEventListener("load",()=>requestAnimationFrame(go)); })();
+  setTimeout(go,350); })();
   const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (hash){
     const idx = RECORDS.findIndex(r => r.id === hash);
