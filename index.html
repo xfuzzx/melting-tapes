@@ -877,9 +877,7 @@ function render(){
     main.innerHTML = `<section class="contribution strip">
            <span class="tape tl v5"></span><span class="tape tr v6"></span>
            <h3 class="hand oneline fit glitch glitch-load" data-text="CONTRIBUTION">${hand("Contribution")}</h3>
-           ${contributionOpen
-             ? `<button class="btn strip hl" type="button" data-contribution-request>${hand("Request your own upload")}</button>`
-             : `<button class="btn strip hl" type="button" data-contribution-open>${hand("Contribution")}</button>`}
+           <button class="btn strip hl" type="button" data-contribution-request>${hand("Request your upload")}</button>
          </section>`
       + (list.length
       ? pageSlice(list, page).map(cardHTML).join("") + pagesHTML(list.length)
