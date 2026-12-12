@@ -1213,7 +1213,7 @@ function googleTranslateElementInit(){
 <script>
 let scrollTimer; addEventListener("scroll",()=>{document.body.classList.add("scrolling");
   clearTimeout(scrollTimer); scrollTimer=setTimeout(()=>document.body.classList.remove("scrolling"),300);},{passive:true});
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
 let deferredInstall=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
 document.querySelector("#installApp").addEventListener("click",async()=>{
@@ -1226,13 +1226,14 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
 </script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
+document.querySelector("#notifyBtn").addEventListener("click",()=>{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); });
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async OneSignal=>{
   await OneSignal.init({appId:"9239bc7d-1968-46e5-a174-d8536bc3b9d3",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/melting-tapes/"}});
   const btn=document.querySelector("#notifyBtn");
   const sync=()=>{ if(OneSignal.Notifications.permission) btn.textContent="🔔 Notifications on"; };
   sync();
-  btn.addEventListener("click",async()=>{ await OneSignal.Notifications.requestPermission(); sync(); });
+  btn.addEventListener("click",async()=>{ try{ await OneSignal.User.PushSubscription.optIn(); }catch(e){ await OneSignal.Notifications.requestPermission(); } sync(); });
 });
 </script>
 </body>
