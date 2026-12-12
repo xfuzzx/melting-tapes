@@ -936,6 +936,7 @@ function render(){
            ${commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""}
          </section>`
       : `<div class="empty strip hl hl-load">No tapes match. Try another search.</div>`;
+    list.forEach(r=>{paintLike(r.id);loadLikeCount(r);});
     loadCommentCounts();
   } else {
     const list = visibleRecords();
