@@ -385,6 +385,9 @@
     .custom-player .wave{order:3;flex:1 1 100%}
     .custom-player .ptime{margin-left:auto;font-size:13px}
   }
+
+  .newest-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#e00;border:2px solid #000;margin-left:8px;vertical-align:middle;animation:newestPulse 1.2s ease-in-out infinite}
+  @keyframes newestPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
 </style>
 </head>
 <body>
@@ -746,7 +749,7 @@ function cardHTML(r){
   return `
   <article class="card strip" id="${esc(r.id)}">
     <span class="tape tl v1"></span><span class="tape tr v2"></span>
-    <div><span class="artist strip oneline fit glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span></div>
+    <div><span class="artist strip oneline fit glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>${newestDot(r)}</div>
     <h2 class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}</h2>
     ${metaHTML(r)}
     ${artworkHTML(r)}
@@ -765,13 +768,15 @@ function cardHTML(r){
     <div class="player">${player}</div>
   </article>`;
 }
+const NEWEST_DATE = RECORDS.filter(r=>r.published).reduce((m,r)=>r.date>m?r.date:m,"");
+function newestDot(r){ return r.date===NEWEST_DATE ? `<span class="newest-dot" title="Newest record"></span>` : ""; }
 function tileHTML(r){
   const player = r.audioUrl ? playerHTML(r)
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   return `
   <article class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
     <span class="tape tl v4"></span>
-    <span class="artist strip glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>
+    <span class="artist strip glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>${newestDot(r)}
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
