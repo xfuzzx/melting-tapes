@@ -872,9 +872,16 @@ function interviewHTML(){
   <section class="contact strip">
     <span class="tape tl v7"></span><span class="tape tr v3"></span>
     <h2 class="hand oneline fit glitch glitch-load" data-text="INTERZINE">${hand("InterZine")}</h2>
-    ${sub("INTERVIEWS")}
+    <div class="interzine-sub">
+      <h3 class="hand oneline fit glitch glitch-load" data-text="INTERVIEWS">${hand("INTERVIEWS")}</h3>
+      <p><span class="comingsoon strip hl hl-load oneline">Interview audio player — first interview coming soon</span></p>
+      <div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(RECORDS[0].id)}">▶ Interview preview</button><span class="ptime">full interviews soon</span></div>
+    </div>
     ${sub("REVIEWS")}
-    ${sub("FANZINE")}
+    <div class="interzine-sub">
+      <h3 class="hand oneline fit glitch glitch-load" data-text="FANZINE">${hand("FANZINE")}</h3>
+      <p><a class="btn strip hl" href="melting-tapes-zine-1.pdf" download>⬇ Download Zine #1 (PDF)</a></p>
+    </div>
   </section>`;
 }
 
@@ -1254,6 +1261,12 @@ function googleTranslateElementInit(){
   <button type="button" id="randomTape">🎲 Random tape</button>
   <label class="hand">Speed <select id="speedSel"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
   <a href="qr.html">📷 QR poster</a>
+  <button type="button" id="bassBtn">🔊 Bass boost: off</button>
+  <button type="button" id="crossBtn">🎚 Crossfade: off</button>
+  <button type="button" id="shareMoment">🔗 Share this moment</button>
+  <button type="button" id="embedBtn">&lt;/&gt; Copy embed player</button>
+  <button type="button" id="voteBtn">🗳 Vote community uploads</button>
+  <p class="hand" id="tapeWeek" style="font-size:13px;margin:8px 0 0"></p>
   <p class="hand" style="font-size:12px;margin:6px 0 0">Keys: Space play/pause · ←/→ seek · N next</p>
 </div>
 <button id="notifyBtn" type="button">🔔 Notify new tapes</button>
@@ -1338,6 +1351,75 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="ArrowLeft"&&a) a.currentTime-=10;
   else if(e.key.toLowerCase()==="n") stepTunes(1);
 });
+/* 78 tape of the week */
+(function(){ const list=RECORDS.filter(r=>r.published); if(!list.length) return;
+  const week=Math.floor(Date.now()/(7*864e5)); const r=list[week%list.length];
+  document.querySelector("#tapeWeek").textContent="⭐ Tape of the week: "+r.artist;
+})();
+/* 70 EQ bass boost */
+let bassOn=false, audioCtx=null;
+document.querySelector("#bassBtn").addEventListener("click",e=>{
+  bassOn=!bassOn; e.currentTarget.textContent="🔊 Bass boost: "+(bassOn?"on":"off");
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    Object.values(audioNodes).forEach(a=>{
+      if(!a._bassSrc){ a._bassSrc=audioCtx.createMediaElementSource(a);
+        a._bass=audioCtx.createBiquadFilter(); a._bass.type="lowshelf"; a._bass.frequency.value=180;
+        a._bassSrc.connect(a._bass); a._bass.connect(audioCtx.destination); }
+      a._bass.gain.value=bassOn?12:0;
+    });
+    audioCtx.resume();
+  }catch(err){}
+});
+/* 71 crossfade to next tape */
+let crossOn=false;
+document.querySelector("#crossBtn").addEventListener("click",e=>{
+  crossOn=!crossOn; e.currentTarget.textContent="🎚 Crossfade: "+(crossOn?"on":"off");
+});
+document.addEventListener("timeupdate",e=>{
+  if(!crossOn||!e.target.matches||!e.target.matches("audio[data-audio-id]")) return;
+  const a=e.target; if(a.duration&&a.duration-a.currentTime<6) a.volume=Math.max(.1,(a.duration-a.currentTime)/6);
+  else a.volume=1;
+},true);
+document.addEventListener("ended",e=>{
+  if(!crossOn||!e.target.matches||!e.target.matches("audio[data-audio-id]")) return;
+  e.target.volume=1; stepTunes(1);
+},true);
+/* 72 share this moment */
+document.querySelector("#shareMoment").addEventListener("click",async()=>{
+  const a=currentTunes||Object.values(audioNodes).find(x=>!x.paused);
+  const id=a?a.dataset.audioId:(RECORDS[0]&&RECORDS[0].id);
+  const t=a?Math.floor(a.currentTime):0;
+  const url=location.origin+location.pathname+"#"+id+"&t="+t;
+  try{ await navigator.clipboard.writeText(url); alert("Moment link copied!\n"+url); }
+  catch(e){ prompt("Copy this moment link:",url); }
+});
+/* 73 embed player code */
+document.querySelector("#embedBtn").addEventListener("click",async()=>{
+  const a=currentTunes; const id=a?a.dataset.audioId:(RECORDS[0]&&RECORDS[0].id);
+  const code='<iframe src="'+location.origin+location.pathname+'?embed='+id+'" width="100%" height="220" style="border:3px solid #000" loading="lazy"></iframe>';
+  try{ await navigator.clipboard.writeText(code); alert("Embed code copied! Paste it on any website."); }
+  catch(e){ prompt("Copy embed code:",code); }
+});
+/* 77 community uploads voting */
+document.querySelector("#voteBtn").addEventListener("click",async e=>{
+  try{
+    if(localStorage.getItem("mt-voted")){ alert("You already voted — thanks!"); return; }
+    const r=await fetch("https://abacus.jasoncameron.dev/hit/melting-tapes-xfuzzx/community-upload-votes");
+    const d=await r.json(); localStorage.setItem("mt-voted","1");
+    e.currentTarget.textContent="🗳 Votes: "+(d.value||"—");
+    alert("Vote counted! Community uploads: "+(d.value||"")+" votes so far.");
+  }catch(err){ alert("Vote failed, try again."); }
+});
+/* open shared moment / embed */
+(function(){
+  const q=new URLSearchParams(location.search); const embed=q.get("embed");
+  if(embed){ section="all"; query=""; const r=RECORDS.find(x=>x.id===embed);
+    if(r){ document.body.classList.add("embed-mode"); } }
+  const m=location.hash.match(/^#([^&]+)(?:&t=(\d+))?/);
+  if(m&&m[2]){ setTimeout(()=>{ stashAudio(); const a=audioNodes[m[1]];
+    if(a){ const go=()=>{a.currentTime=+m[2];}; a.duration?go():a.addEventListener("loadedmetadata",go,{once:true}); a.play(); } },800); }
+})();
 document.querySelector("#notifyBtn").addEventListener("click",()=>{
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
