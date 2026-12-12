@@ -732,7 +732,7 @@ function metaHTML(r){
   return `<div class="meta">${bits.join("")}</div>`;
 }
 function playerHTML(r){
-  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><div class="wave" data-wave="${esc(r.id)}" role="slider" aria-label="Seek waveform"><span class="wavefill" data-wavefill="${esc(r.id)}"></span></div><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
+  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><div class="wave" data-wave="${esc(r.id)}" role="slider" aria-label="Seek waveform"><span class="wavefill" data-wavefill="${esc(r.id)}"></span></div><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" crossorigin="anonymous" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
 }
 function cardHTML(r){
   const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
@@ -892,7 +892,7 @@ function interviewHTML(){
     <div class="interzine-sub">
       <h3 class="hand oneline fit glitch glitch-load" data-text="INTERVIEWS">${hand("INTERVIEWS")}</h3>
       <p><span class="comingsoon strip hl hl-load oneline">Interview audio player — first interview coming soon</span></p>
-      <div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(RECORDS[0].id)}">▶ Interview preview</button><span class="ptime">full interviews soon</span></div>
+      <div class="custom-player"><button type="button" class="play-btn" data-interview-preview>▶ Interview preview</button><span class="ptime">full interviews soon</span></div>
     </div>
     ${sub("REVIEWS")}
     <div class="interzine-sub">
@@ -989,7 +989,7 @@ document.addEventListener("click",e=>{
   if(rec){ currentTunes=a; currentTunesId=rec.id;
     $("#tunesNow").textContent="Live: "+rec.artist+" — "+rec.title+"   •   ";
     $("#tunesControls").classList.add("open"); }
-  if(a.paused){ Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();}); a.play(); } else a.pause();
+  if(a.paused){ Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();}); a.volume=1; a.play().catch(()=>{}); } else a.pause();
   syncPlayer(a);
 });
 document.addEventListener("input",e=>{
@@ -1063,13 +1063,13 @@ $("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTune
 function playTunesRecord(r){
   stashAudio();
   let a = audioNodes[r.id];
-  if (!a){ a=document.createElement("audio"); a.preload="none"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
+  if (!a){ a=document.createElement("audio"); a.preload="none"; a.crossOrigin="anonymous"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
   if (!a.isConnected) $("#audioVault").appendChild(a);
   Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused) x.pause(); });
   currentTunes=a; currentTunesId=r.id;
   $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
   $("#tunesControls").classList.add("open");
-  a.play();
+  a.volume=1; a.play().catch(()=>{});
 }
 function stepTunes(dir){
   const pool=RECORDS.filter(r=>r.published && (r.playbackUrl||r.audioUrl));
