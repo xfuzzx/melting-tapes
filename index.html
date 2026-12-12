@@ -769,7 +769,13 @@ function tileHTML(r){
     ${artworkHTML(r)}
     <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
     ${metaHTML(r)}
-    <div class="actions"><button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button></div>
+    <div class="actions">
+      <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> Like · <span data-like-count="${esc(r.id)}">—</span></button>
+      ${r.notes ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : ""}
+      ${(r.downloadable && r.audioUrl) ? `<a class="btn strip hl" href="${esc(r.audioUrl)}" download>↓ Download</a>` : ""}
+      <button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
+    </div>
+    ${(r.notes && setlistOpen[r.id]) ? `<div class="setlist">${esc(r.notes).replace(/(\d+):(\d{2})(?::(\d{2}))?/g,(m,h,mi,se)=>`<button type="button" class="seek" data-seek-to="${esc(r.id)}" data-sec="${se?(+h)*3600+(+mi)*60+(+se):(+h)*60+(+mi)}">${m}</button>`)}</div>` : ""}
     <div class="player">${player}</div>
   </article>`;
 }
@@ -1118,7 +1124,7 @@ document.addEventListener("click", e => {
   }
 
   const tile = e.target.closest("[data-tile]");
-  if (tile && !e.target.closest("audio") && !e.target.closest(".comments") && !e.target.closest(".custom-player")){
+  if (tile && !e.target.closest("audio") && !e.target.closest(".comments") && !e.target.closest(".custom-player") && !e.target.closest(".actions") && !e.target.closest(".setlist")){
     const id = tile.dataset.tile;
     const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
     section = "all"; query = ""; $("#search").value = "";
