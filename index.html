@@ -334,6 +334,12 @@
   .tile .custom-player{flex-wrap:wrap;gap:6px}
   .tile .ptime{font-size:12px}
   .tile .play-btn{font-size:15px;padding:4px 10px}
+
+  .tile .custom-player{flex-wrap:nowrap}
+  .tile .ptime{font-size:11px;flex:0 0 auto}
+  .tile .custom-player input[type=range]{min-width:28px}
+  .tunes-controls button.pop{animation:btnPop .35s ease}
+  @keyframes btnPop{40%{transform:scale(1.14) rotate(-2deg)}}
 </style>
 </head>
 <body>
@@ -897,6 +903,10 @@ document.addEventListener("click",e=>{
   stashAudio();
   const a=audioNodes[b.dataset.playBtn] || document.querySelector(`audio[data-audio-id="${b.dataset.playBtn}"]`);
   if(!a) return;
+  const rec=RECORDS.find(r=>r.id===b.dataset.playBtn);
+  if(rec){ currentTunes=a; currentTunesId=rec.id;
+    $("#tunesNow").textContent="Live: "+rec.artist+" — "+rec.title+"   •   ";
+    $("#tunesControls").classList.add("open"); }
   if(a.paused){ Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();}); a.play(); } else a.pause();
   syncPlayer(a);
 });
@@ -944,6 +954,9 @@ document.addEventListener("pointerdown", e => {
   g.classList.remove("glitch-touch"); void g.offsetWidth; g.classList.add("glitch-touch");
   setTimeout(() => g.classList.remove("glitch-touch"), 1300);
 });
+document.querySelectorAll(".tunes-controls button").forEach(btn=>btn.addEventListener("click",()=>{
+  btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
+}));
 $("#tunesPlay").addEventListener("click", () => { if (currentTunes) currentTunes.play(); });
 $("#tunesPause").addEventListener("click", () => { if (currentTunes) currentTunes.pause(); });
 $("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTunes.pause(); currentTunes.currentTime = 0; } });
