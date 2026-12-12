@@ -418,6 +418,9 @@
   .custom-player .ptime{order:2}
   .custom-player .play-btn{order:3;margin-left:auto;font-family:var(--marker)}
   @media (max-width:640px){.custom-player .wave{order:1;flex:1 1 100%}.custom-player .ptime{order:2}.custom-player .play-btn{order:3}}
+
+  #tunesToggle{position:fixed;right:10px;top:calc(38% + 168px);z-index:60;width:44px;height:44px;background:#000;color:#fff;border:2px solid #fff;border-radius:50% 46% 52% 48%/48% 52% 46% 54%;font-family:var(--marker);font-size:17px;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.35)}
+  @media (max-width:640px){#tunesToggle{width:36px;height:36px;top:calc(38% + 130px);font-size:14px}}
 </style>
 </head>
 <body>
@@ -450,7 +453,7 @@
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
+  <button type="button" id="tunesToggle" aria-label="Play / pause">▶</button><div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -1517,6 +1520,16 @@ OneSignalDeferred.push(async OneSignal=>{
   sync();
   btn.addEventListener("click",async()=>{ try{ await OneSignal.User.PushSubscription.optIn(); }catch(e){ await OneSignal.Notifications.requestPermission(); } sync(); });
 });
+</script>
+<script>
+(function(){var b=document.getElementById("tunesToggle");if(!b)return;
+function playing(){var a=null;document.querySelectorAll("audio").forEach(function(x){if(!x.paused&&!x.ended)a=x});return a}
+function paint(){b.textContent=playing()?"⏸":"▶"}
+setInterval(paint,500);paint();
+b.addEventListener("click",function(e){e.stopPropagation();var a=playing();
+ if(a){a.pause()}else if(typeof currentTunes!=="undefined"&&currentTunes){currentTunes.play().catch(function(){})}
+ else{var t=document.getElementById("tunesBanner");if(t)t.click()}
+ setTimeout(paint,150)});})();
 </script>
 </body>
 </html>
