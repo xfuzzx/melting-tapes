@@ -387,8 +387,8 @@
     .custom-player .ptime{margin-left:auto;font-size:13px}
   }
 
-  .newest-dot{position:absolute;top:10px;right:14px;z-index:3;display:inline-block;width:24px;height:24px;border-radius:50%;margin-left:9px;vertical-align:middle;position:relative;background:radial-gradient(circle at 32% 28%,#fff 0 8%,#ff9a9a 14%,#ff2a2a 38%,#c40000 68%,#6d0000 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.55),inset 2px 2px 4px rgba(255,255,255,.55),0 2px 4px rgba(0,0,0,.45),0 0 0 0 rgba(255,0,0,.55);animation:newestPulse 1.2s ease-in-out infinite}
-  @keyframes newestPulse{0%,100%{transform:scale(1);box-shadow:inset -2px -3px 5px rgba(0,0,0,.55),inset 2px 2px 4px rgba(255,255,255,.55),0 2px 4px rgba(0,0,0,.45),0 0 0 0 rgba(255,0,0,.55)}50%{transform:scale(1.28);box-shadow:inset -2px -3px 5px rgba(0,0,0,.55),inset 2px 2px 4px rgba(255,255,255,.55),0 3px 6px rgba(0,0,0,.45),0 0 0 9px rgba(255,0,0,0)}}50%{transform:scale(1.45);opacity:.55}}
+  .newest-dot{display:inline-block;font-family:var(--marker);font-size:15px;line-height:1;color:#d40000;background:#fff;border:2px solid #d40000;border-radius:3px 7px 4px 8px/7px 3px 8px 4px;padding:2px 7px 1px;margin-left:9px;vertical-align:middle;transform:rotate(-3deg);box-shadow:2px 2px 0 rgba(0,0,0,.45);animation:newestPulse 1.2s ease-in-out infinite}
+  @keyframes newestPulse{0%,100%{transform:rotate(-3deg) scale(1);opacity:1}50%{transform:rotate(-1deg) scale(1.12);opacity:.65}}50%{transform:scale(1.45);opacity:.55}}
 
   .tile .actions{flex-wrap:nowrap;gap:5px}
   .tile .actions .btn{padding:4px 7px;font-size:12.5px;white-space:nowrap}
@@ -753,8 +753,8 @@ function cardHTML(r){
   return `
   <article class="card strip" id="${esc(r.id)}">
     <span class="tape tl v1"></span><span class="tape tr v2"></span>
-    <div><span class="artist strip oneline fit glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>${newestDot(r)}</div>
-    <h2 class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}</h2>
+    <div><span class="artist strip oneline fit glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span></div>
+    <h2 class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}">${hand(r.title)}${newestDot(r)}</h2>
     ${metaHTML(r)}
     ${artworkHTML(r)}
     ${facts ? `<div class="filefacts hl hl-load oneline">${esc(facts)}</div>` : ""}
@@ -773,16 +773,16 @@ function cardHTML(r){
   </article>`;
 }
 const NEWEST_DATE = RECORDS.filter(r=>r.published).reduce((m,r)=>r.date>m?r.date:m,"");
-function newestDot(r){ return r.date===NEWEST_DATE ? `<span class="newest-dot" title="Newest record"></span>` : ""; }
+function newestDot(r){ return r.date===NEWEST_DATE ? `<span class="newest-dot" title="Newest record">● LIVE</span>` : ""; }
 function tileHTML(r){
   const player = r.audioUrl ? playerHTML(r)
     : `<span class="comingsoon strip hl hl-load oneline">Audio coming soon</span>`;
   return `
   <article class="tile strip" data-tile="${esc(r.id)}" aria-label="Open ${esc(r.artist)}">
     <span class="tape tl v4"></span>
-    <span class="artist strip glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>${newestDot(r)}
+    <span class="artist strip glitch glitch-load" data-band="${esc(r.artist)}" title="All tapes by ${esc(r.artist)}" data-text="${esc(r.artist.toUpperCase())}">${handEl(r.artist)}</span>
     ${artworkHTML(r)}
-    <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}</span>
+    <span class="concert-title hand glitch glitch-load" data-text="${esc(r.title.toUpperCase())}" style="display:block">${hand(r.title)}${newestDot(r)}</span>
     ${metaHTML(r)}
     <div class="actions">
       <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span></button>
