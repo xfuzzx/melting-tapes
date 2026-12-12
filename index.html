@@ -1239,6 +1239,8 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 /* deep link: #record-id opens All tapes on that record's page */
 (function init(){
   $("#mastheadTitle").innerHTML = hand("Melting Tapes");
+(function(){ const t=$("#mastheadTitle"); const go=()=>{ t.classList.remove("glitch-load"); void t.offsetWidth; t.classList.add("glitch-load"); };
+  if(document.readyState==="complete") requestAnimationFrame(go); else addEventListener("load",()=>requestAnimationFrame(go)); })();
   const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (hash){
     const idx = RECORDS.findIndex(r => r.id === hash);
