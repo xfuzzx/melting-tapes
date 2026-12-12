@@ -258,8 +258,8 @@
     .tunes-controls{right:42px}
   }
   body{top:0!important}
-  .contribution{text-align:center;margin:26px auto 6px;padding:18px 16px;max-width:560px;transform:rotate(-.4deg)}
-  .contribution h3{margin:0 0 10px;font-size:clamp(28px,7vw,42px);line-height:1.15}
+  .contribution{text-align:center;margin:6px auto 18px;padding:8px 14px;max-width:340px;transform:rotate(-.4deg)}
+  .contribution h3{margin:0 0 6px;font-size:clamp(18px,4vw,24px);line-height:1.15}
   .comments{margin-top:14px;text-align:left}
   .comment{border:2px solid var(--ink);background:var(--paper);padding:8px 12px;margin:8px 0;transform:rotate(-.3deg)}
   .comment .who{font-size:15px}
@@ -874,16 +874,16 @@ function render(){
     const pages = pageCountFor(list.length);
     if (page > pages) page = pages;
     if (page < 1) page = 1;
-    main.innerHTML = (list.length
-      ? pageSlice(list, page).map(cardHTML).join("") + pagesHTML(list.length)
-      : `<div class="empty strip hl hl-load">No tapes here yet.</div>`)
-      + `<section class="contribution strip">
+    main.innerHTML = `<section class="contribution strip">
            <span class="tape tl v5"></span><span class="tape tr v6"></span>
            <h3 class="hand oneline fit glitch glitch-load" data-text="CONTRIBUTION">${hand("Contribution")}</h3>
            ${contributionOpen
              ? `<button class="btn strip hl" type="button" data-contribution-request>${hand("Request your own upload")}</button>`
              : `<button class="btn strip hl" type="button" data-contribution-open>${hand("Contribution")}</button>`}
-         </section>`;
+         </section>`
+      + (list.length
+      ? pageSlice(list, page).map(cardHTML).join("") + pagesHTML(list.length)
+      : `<div class="empty strip hl hl-load">No tapes here yet.</div>`);
     /* fetch like counts for the cards on screen */
     pageSlice(list, page).forEach(r => { paintLike(r.id); loadLikeCount(r); });
     loadCommentCounts();
