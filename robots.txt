@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xfuzzx.github.io/melting-tapes/sitemap.xml
