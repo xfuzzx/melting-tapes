@@ -1226,7 +1226,12 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
 </script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-document.querySelector("#notifyBtn").addEventListener("click",()=>{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); });
+document.querySelector("#notifyBtn").addEventListener("click",()=>{
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(ios && !standalone){ alert("On iPhone, notifications work only in the installed app: tap Share (upload icon) → Add to Home Screen, open Melting Tapes from the new icon, then tap Notify."); return; }
+  if("Notification" in window && Notification.permission==="default") Notification.requestPermission();
+});
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async OneSignal=>{
   await OneSignal.init({appId:"9239bc7d-1968-46e5-a174-d8536bc3b9d3",serviceWorkerPath:"OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/melting-tapes/"}});
