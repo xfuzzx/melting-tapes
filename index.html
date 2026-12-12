@@ -14,6 +14,14 @@
 <meta name="twitter:title" content="Melting Tapes">
 <meta name="twitter:description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Crect x='6' y='16' width='52' height='32' fill='%23000'/%3E%3Ccircle cx='22' cy='32' r='6' fill='%23fff'/%3E%3Ccircle cx='42' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Melting Tapes">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEzklEQVR4nO3dvy9zbxjH8avNVxjYDFYzid1fICaJFYPJj3/GQhNNiI2BiH/AYmMwWmx+bGw00qTf4TxppPWpo+fHfd0979fUp081l/u8e2t7+nhqnU7HgJ/UQw8Av4gDEnFAIg5IxAGJOCARByTigEQckIgDEnFAIg5IxAHpv/Q3rdVqxc2BMqU8Fc/OAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAekPv8H4r/gfa8tR3G+WZueARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUAiDkjEAanAU/aFUuepw35OwOdUQ4ssjl8/u9C9QZnHw+dU2UUTx18/0pLcvuiD4XOqvMTxnGPoDzsV9ympLHde6FQ5iiCOjEtZ0JHwOVW+vMeRyyLmfiR8TpU713HkuHwjf1dF8BtHRR7unvvwGweCc/pSNs3jqf8FYZr3G7K8jPQ5VXFi3Tl+XM3gS+xzqqFFGceA5Q54JHxOlYXHOAbvw78u9OAbFPTOVaipCuUxjgFSPgRLfqT6nCq7yOJAmYgDEnFAIg5IkcWR8ll9yU/+fU6Vncc4Mr7qy/iac7gvDDVVoTzG8asBCx3w0elzqiyijMPEcgc/Bj6nGprTE2+dTifjRq3udtiJ/n25w6mKE+vOgRL4jSP3x1Mud+hzqoL4jcNyXbiRv6siuI7DRvrh7rwM8x+H5fEsMq9Jcrxb/2VYFHFYYe9cZeRzqhw5fSnbL1nQ9C8UyzkAPqfKSzRxJLqL6+rfs/ucKrvI4ujyudw+pxpaHM85EEQEO0e85yYG87/NsHNAIg5IxAGJOCARByTigEQckIgDEnFAiuAdUv/vJI4qdg5IxAGpwB8ro3rCrDrYOSARByTigEQckIgDEnFAIg5IxAGJOCARByTigEQckIgDEnFAIg5IxAGJOCCNchxPT0+db+7v7/tvMzY29vr6+v1mNzc3P375YHt7e2V+a+UY5Th6LCwsLC4u9ly5uro6MzMTZB7/KhSHmW1vb/dcs7OzE2SSOKTfOUNP+mf9Pxdardb09HT3BnNzc/3fZvfHSo+VlZWoV+O7lEe8KjvH19eXmY2Pj29ubnav3N3d/f636FGVOC4uLpILW1tb9XrdzCYnJ9fW1pIrz8/Pg03mWFXiODo6+vz8NLPZ2dmlpSUz29jYmJqaMrPn5+erq6vA87lUlTje39/Pzs6Sy8nT0u6T02az2W63g03mWFXiMLP9/f3kwvLy8vr6+vz8vJm12+1msxl0Lr8qFMfd3d3t7a2Z1ev1w8PD5MrLy8uXl5egc/lVoTjM7ODgILkwMTHRcw36VSuO09PTt7e37h8fHh6ur68DzuNcteJotVrHx8fdPzYajYDD+FetOMys0Wgk729+fHycnJyEHse1CH7tU74eHx+TN8HwK5YJEnFAqqU/wcivcRoZKQ86Owck4oBEHJCIAxJxQCIOSMQBiTggEQck4oBEHJCIAxJxQCIOSH84ZY+qYeeARByQiAMScUAiDkjEAYk4IBEHJOKARByQiAMScUD6Hwl7EOoxqVpDAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -342,6 +350,8 @@
   @keyframes btnPop{40%{transform:scale(1.14) rotate(-2deg)}}
 
   #jackCable{position:fixed;inset:0;width:100vw;height:100vh;z-index:998;pointer-events:none}
+
+  #installApp{position:fixed;left:50%;transform:translateX(-50%) rotate(-1deg);bottom:14px;z-index:90;font-family:var(--marker);font-size:14px;text-transform:uppercase;background:#fff;color:#111;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:6px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.5);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1191,6 +1201,19 @@ function googleTranslateElementInit(){
     autoDisplay: false
   }, "google_translate_element");
 }
+</script>
+<button id="installApp" type="button">📲 Add as app</button>
+<script>
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+document.querySelector("#installApp").addEventListener("click",async()=>{
+  if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; }
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)) alert("Tap Share ⬆ then 'Add to Home Screen' to add Melting Tapes as an app.");
+  else alert("Open your browser menu ⋮ and choose 'Install app' / 'Add to Home screen'.");
+});
+addEventListener("appinstalled",()=>{document.querySelector("#installApp").style.display="none";});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) document.querySelector("#installApp").style.display="none";
 </script>
 </body>
 </html>
