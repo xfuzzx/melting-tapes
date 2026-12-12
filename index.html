@@ -1345,6 +1345,11 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#featuresPanel,#featuresBtn")) document.querySelector("#featuresPanel").classList.remove("open");
+  if(!e.target.closest("#newsletterPanel,#newsletterBanner")) document.querySelector("#newsletterPanel").classList.remove("open");
+  if(!e.target.closest("#langBanner")) document.querySelector("#langBanner").classList.remove("open");
+});
 document.querySelector("#featuresBtn").addEventListener("click",e=>{
   const p=document.querySelector("#featuresPanel"); p.classList.toggle("open");
   e.currentTarget.setAttribute("aria-expanded",p.classList.contains("open"));
