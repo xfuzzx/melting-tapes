@@ -404,6 +404,11 @@
   #mastheadTitle.glitch-load::after{animation:glitchB .6s steps(1,end) 1;color:#fff;text-shadow:-4px 0 #000}
 
   h1:hover,h2:hover,h3:hover,.artist:hover,.concert-title:hover,.tab:hover{animation:jitterh .6s steps(1,end) infinite}
+
+  @keyframes glitchStrong{0%{transform:translate(0,0)}10%{transform:translate(-5px,2px) skewX(-7deg)}20%{transform:translate(5px,-2px)}30%{transform:translate(-4px,-1px) skewX(6deg)}40%{transform:translate(6px,1px)}50%{transform:translate(-5px,2px) skewX(-5deg)}60%{transform:translate(4px,-2px)}70%{transform:translate(-3px,1px) skewX(4deg)}80%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
+  h1:hover,h2:hover,h3:hover,.artist:hover,.concert-title:hover,.tab:hover,.glitch:hover,.glitch.glitch-touch{animation:glitchStrong .6s steps(1,end) infinite}
+  .glitch:hover::before,.glitch.glitch-touch::before{color:#000;text-shadow:4px 0 #f00}
+  .glitch:hover::after,.glitch.glitch-touch::after{color:#f00;text-shadow:-4px 0 #000}
 </style>
 </head>
 <body>
