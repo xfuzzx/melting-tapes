@@ -959,8 +959,8 @@ $("#langBanner").addEventListener("click", e => {
     const ex=jx-18, ey=jy+69, sx=Math.max(30,jx-260), sy=innerHeight+10, t=Date.now()/420;
     let d=`M ${sx} ${sy}`;
     for(let i=1;i<=14;i++){ const f=i/14;
-      const px=sx+(ex-sx)*f + Math.sin(t+f*9)*58*(1-f*.6);
-      const py=sy+(ey-sy)*f + Math.cos(t*1.2+f*7)*30*(1-f*.55);
+      const px=sx+(ex-sx)*f + Math.sin(t+f*9)*58*Math.sin(Math.PI*f);
+      const py=sy+(ey-sy)*f + Math.cos(t*1.2+f*7)*30*Math.sin(Math.PI*f);
       d+=` L ${px.toFixed(1)} ${py.toFixed(1)}`; }
     cable.setAttribute("d",d); cableHi.setAttribute("d",d);
     requestAnimationFrame(anim); })();
