@@ -308,6 +308,15 @@
   .social-dock::before{content:"";position:absolute;left:52px;top:-13px;width:74px;aspect-ratio:2.65;background-image:var(--tape6);background-size:100% 100%;transform:rotate(-5deg);pointer-events:none}
   .social-dock{position:fixed}
   .social-dock svg .fill{fill:#111;stroke:none}
+
+  .jack-tip{display:inline-block;vertical-align:middle;margin-right:6px;animation:jackPlug 1.1s ease-in-out infinite alternate}
+  @keyframes jackPlug{from{transform:translateX(-4px) rotate(-4deg)}to{transform:translateX(3px) rotate(3deg)}}
+  @media (max-width:640px){
+    .tunes-controls{font-family:var(--marker);right:42px;top:34%}
+    .tunes-controls button{font-family:var(--marker);font-size:15px;padding:4px 10px}
+    .tunes-now{width:132px}
+    .newsletter-banner{font-size:13px;padding:16px 9px 6px;right:6px;bottom:6px;max-width:46vw;text-align:center}
+  }
 </style>
 </head>
 <body>
@@ -334,7 +343,7 @@
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button><div class="tunes-split"><button type="button" id="tunesPrev">⏮ Prev</button><button type="button" id="tunesNext">Next ⏭</button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><svg class="jack-tip" width="30" height="14" viewBox="0 0 30 14" aria-hidden="true"><path d="M1 7h7" stroke="#fff" stroke-width="3"/><rect x="8" y="4" width="7" height="6" fill="#fff"/><path d="M15 7h6l3-2v4l-3-2" fill="#fff"/><circle cx="26" cy="7" r="2" fill="#fff"/></svg><span id="tunesNow"></span></div><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button><div class="tunes-split"><button type="button" id="tunesPrev">⏮ Prev</button><button type="button" id="tunesNext">Next ⏭</button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -857,7 +866,7 @@ function render(){
 
 /* ---------------- events ---------------- */
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
-$("#newsletterText").innerHTML = hand("Joint the newsletter");
+$("#newsletterText").innerHTML = hand("Join the newsletter");
 let currentTunes = null; let currentTunesId = null;
 $("#langBanner").addEventListener("click", e => {
   if (e.target.closest("#google_translate_element")) return;
