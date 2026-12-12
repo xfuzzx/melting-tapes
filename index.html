@@ -954,7 +954,7 @@ $("#langBanner").addEventListener("click", e => {
     const wob=Math.sin(Date.now()/160)*7;
     jc.style.transform=`translate(${jx-23}px,${jy-2}px) rotate(${wob/3}deg)`;
     /* wavy black cable from bottom edge of screen to jack tail */
-    const ex=jx-18, ey=jy+69, sx=Math.max(30,jx-260), sy=innerHeight+10, t=Date.now()/420;
+    const rot=wob/3*Math.PI/180, ex=jx-18.5*Math.cos(rot)-35*Math.sin(rot), ey=jy+34-18.5*Math.sin(rot)+35*Math.cos(rot)-1, sx=Math.max(30,jx-260), sy=innerHeight+10, t=Date.now()/420;
     let d=`M ${sx} ${sy}`;
     for(let i=1;i<=14;i++){ const f=i/14;
       const px=sx+(ex-sx)*f + Math.sin(t+f*9)*58*Math.sin(Math.PI*f);
