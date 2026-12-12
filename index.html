@@ -358,6 +358,8 @@
   body.scrolling .social-dock,body.scrolling #installApp,body.scrolling #notifyBtn,body.scrolling .lang-banner{opacity:0;pointer-events:none}
 
   #notifyBtn{position:fixed;left:50%;transform:translateX(-50%) rotate(1deg);bottom:104px;z-index:90;font-family:var(--marker);font-size:11px;text-transform:uppercase;background:#050505;color:#fff;border:2.5px solid #000;border-radius:4px 9px 5px 10px/10px 5px 9px 4px;padding:4px 10px;box-shadow:2px 2px 0 rgba(0,0,0,.5);cursor:pointer}
+
+  .picon{width:15px;height:15px;vertical-align:-2px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -384,7 +386,7 @@
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay">▶ Play</button><button type="button" id="tunesPause">⏸ Pause</button><button type="button" id="tunesStop">⏹ Stop</button><div class="tunes-split"><button type="button" id="tunesPrev">⏮ Prev</button><button type="button" id="tunesNext">Next ⏭</button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -689,7 +691,7 @@ function metaHTML(r){
   return `<div class="meta">${bits.join("")}</div>`;
 }
 function playerHTML(r){
-  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}">▶ Play</button><input type="range" min="0" max="1000" value="0" data-seek="${esc(r.id)}" aria-label="Seek"><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
+  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><input type="range" min="0" max="1000" value="0" data-seek="${esc(r.id)}" aria-label="Seek"><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
 }
 function cardHTML(r){
   const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
@@ -911,7 +913,7 @@ function render(){
 function fmtClock(sec){ sec=Math.max(0,Math.floor(sec||0)); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60; return (h?h+":":"")+m+":"+String(x).padStart(2,"0"); }
 function syncPlayer(a){
   const id=a.dataset.audioId;
-  document.querySelectorAll(`[data-play-btn="${id}"]`).forEach(b=>b.textContent=a.paused?"▶ Play":"⏸ Pause");
+  document.querySelectorAll(`[data-play-btn="${id}"]`).forEach(b=>b.innerHTML=a.paused?'<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg>'+" Play":'<svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg>'+" Pause");
   document.querySelectorAll(`[data-seek="${id}"]`).forEach(r=>{ if(a.duration) r.value=Math.round(a.currentTime/a.duration*1000); });
   document.querySelectorAll(`[data-ptime="${id}"]`).forEach(t=>t.textContent=fmtClock(a.currentTime)+(a.duration?" / "+fmtClock(a.duration):""));
 }
