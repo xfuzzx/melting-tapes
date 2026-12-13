@@ -1113,7 +1113,7 @@ function cardHTML(r){
       <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}">
         <span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span>
       </button>
-      <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
+      <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>${supportHTML(r)}
       ${download}
       ${setlistBtn}
       <button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
@@ -1123,6 +1123,21 @@ function cardHTML(r){
     <div class="player">${player}</div>
   </article>`;
 }
+const SUPPORT = {
+"kosmetika-fuerth-2026-12-09":[["https://www.instagram.com/kosmetikamuzika_","@kosmetikamuzika_"]],
+"angine-de-poitrine-hamburg-2026-10-28":[["https://www.instagram.com/anginedepoitrine","@anginedepoitrine"]],
+"cosmic-kitten-fuerth-2026-10-13":[["https://www.instagram.com/cosmic_kittenofficial","@cosmic_kittenofficial"]],
+"hassan-k-fuerth-2026-09-10":[["https://hassank.bandcamp.com/music","Bandcamp"]],
+"meatbodies-nuernberg-2026-08-19":[["https://www.instagram.com/meatbodiesofficialauthentic","@meatbodiesofficialauthentic"]],
+"defiance-fuerth-2026-06-19":[["https://www.instagram.com/defiancehc","@defiancehc"]],
+"orb-munich-2026-06-09":[["https://www.instagram.com/o.r.b.a.n.d","@o.r.b.a.n.d"]],
+"itches-fuerth-2026-05-04":[["https://www.instagram.com/itches.band","@itches.band"]],
+"technopolice-bayreuth-2026-04-13":[["https://www.instagram.com/technopolice_band","@technopolice_band"]],
+"the-devils-fuerth-2019-11-16":[["https://www.instagram.com/thedevils_insta","@thedevils_insta"]],
+"toy-dolls-nuernberg-2019-10-07":[["https://www.instagram.com/michaelolgaalgar","@michaelolgaalgar"]],
+"fuzz-berlin-2023-03-02":[["https://www.instagram.com/tysegall","Ty @tysegall"],["https://www.instagram.com/yeahchadyeah","Chad @yeahchadyeah"],["https://www.instagram.com/c.f.m_la","Charles @c.f.m_la"]]
+};
+function supportHTML(r){ const l=SUPPORT[r.id]; if(!l) return ""; return l.map(x=>`<a class="btn strip hl" href="${x[0]}" target="_blank" rel="noopener">Support this band ${x[1]}</a>`).join(""); }
 const NEWEST_DATE = RECORDS.filter(r=>r.published).reduce((m,r)=>r.date>m?r.date:m,"");
 function newestDot(r){ return r.date===NEWEST_DATE ? `<span class="newest-dot" title="Newest record"></span>` : ""; }
 function tileHTML(r){
@@ -1139,7 +1154,7 @@ function tileHTML(r){
       <button class="btn strip hl" data-like-btn="${esc(r.id)}" aria-pressed="false" aria-label="Like ${esc(r.artist)}"><span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="${esc(r.id)}">—</span></button>
       ${r.notes ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : ""}
       
-      <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>
+      <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>${supportHTML(r)}
       <button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
     </div>
     ${(r.notes && setlistOpen[r.id]) ? `<div class="setlist">${esc(r.notes).replace(/(\d+):(\d{2})(?::(\d{2}))?/g,(m,h,mi,se)=>`<button type="button" class="seek" data-seek-to="${esc(r.id)}" data-sec="${se?(+h)*3600+(+mi)*60+(+se):(+h)*60+(+mi)}">${m}</button>`)}</div>` : ""}
