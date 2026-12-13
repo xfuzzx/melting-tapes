@@ -548,6 +548,10 @@
     #fullPlayer button{background:#000;color:#fff;border:2.5px solid #000;border-radius:4px 10px 5px 11px/11px 5px 10px 4px;box-shadow:2px 3px 0 rgba(0,0,0,.45);transform:rotate(-.6deg);text-transform:uppercase}
     #fullPlayer .fp-item-controls button{background:#fff;color:#000}
   }
+
+  .searchbox{gap:14px}
+  .searchbox input{padding-left:4px}
+  #topBtn{bottom:150px}
 </style>
 </head>
 <body>
@@ -1392,7 +1396,7 @@ function playTunesRecord(r){
   a.volume=1; a.play().catch(()=>{});
 }
 function stepTunes(dir){
-  const pool=RECORDS.filter(r=>r.published && (r.playbackUrl||r.audioUrl));
+  const pool=RECORDS.filter(r=>r.published && (r.playbackUrl||r.audioUrl)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   if(!pool.length) return;
   let i=pool.findIndex(r=>r.id===currentTunesId);
   i = i<0 ? 0 : (i+dir+pool.length)%pool.length;
@@ -1441,8 +1445,9 @@ document.addEventListener("click", e => {
   const commentLib = e.target.closest("[data-comment-library]");
   if (commentLib){
     const id = commentLib.dataset.commentLibrary;
-    const idx = RECORDS.filter(matches).findIndex(r => r.id === id);
-    section = "all"; query = ""; $("#search").value = "";
+    filterYear=filterCity=filterGenre=""; query="";
+    const idx = visibleRecords().findIndex(r => r.id === id);
+    section = "all"; $("#search").value = "";
     page = Math.floor(Math.max(idx,0) / PER_PAGE) + 1;
     commentsOpen[id] = true;
     render(); loadTurnstile();
@@ -1562,7 +1567,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   setTimeout(go,350); })();
   const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (hash && !sessionStorage.getItem("mt-visited")){
-    const idx = RECORDS.findIndex(r => r.id === hash);
+    const idx = RECORDS.filter(r=>r.published).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).findIndex(r => r.id === hash);
     if (idx >= 0){ section = "all"; page = Math.floor(idx / PER_PAGE) + 1; }
   }
   sessionStorage.setItem("mt-visited","1"); section = section || "library"; render();
@@ -1633,7 +1638,7 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
 </script>
 <script>
 (function(){
-  const fill=(id,vals)=>{const el=document.querySelector(id);[...new Set(vals)].sort().forEach(v=>{const o=document.createElement("option");o.value=v.toLowerCase();o.textContent=v;el.appendChild(o);});};
+  const fill=(id,vals)=>{const el=document.querySelector(id);[...new Map(vals.map(v=>[String(v).toLowerCase(),v])).values()].sort().forEach(v=>{const o=document.createElement("option");o.value=v.toLowerCase();o.textContent=v;el.appendChild(o);});};
   fill("#filterYear",RECORDS.map(r=>(r.date||"").slice(0,4)).filter(Boolean));
   fill("#filterCity",RECORDS.map(r=>(r.city||"").split(",")[0].trim()).filter(Boolean));
   fill("#filterGenre",RECORDS.flatMap(r=>(r.genre||"").split("/").map(x=>x.trim())).filter(Boolean));
@@ -1825,9 +1830,14 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
    if(e.target.closest("[data-fp-pause]")){if(currentTunes)currentTunes.pause();return;}
    if(e.target.closest("[data-fp-stop]")){if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;}paint();return;}
    if(e.target.closest("[data-fp-play]")&&r){playTunesRecord(r);paint();return;}
-   if(r){currentTunesId=r.id;paint();}
+   if(r){let a=audioNodes[r.id]; if(!a){a=document.createElement("audio");a.preload="none";a.crossOrigin="anonymous";a.dataset.audioId=r.id;a.src=r.playbackUrl||r.audioUrl;audioNodes[r.id]=a;}
+     if(!a.isConnected)$("#audioVault").appendChild(a);
+     Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();});
+     currentTunes=a;currentTunesId=r.id;
+     $("#tunesNow").textContent="Live: "+r.artist+" — "+r.title+"   •   ";
+     paint();}
  }));
- document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");paint();});
+ document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");fp.scrollTop=0;paint();});
  document.getElementById("fpClose").addEventListener("click",()=>fp.classList.remove("open"));
  document.getElementById("fpPlay").addEventListener("click",()=>{if(currentTunes)currentTunes.play();else{const r=RECORDS.find(x=>x.published);if(r)playTunesRecord(r);}paint();});
  document.getElementById("fpPause").addEventListener("click",()=>{if(currentTunes)currentTunes.pause();});
@@ -1871,5 +1881,6 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
     pip.document.getElementById("pTime").textContent=Math.floor(a.currentTime/60)+":"+String(Math.floor(a.currentTime%60)).padStart(2,"0")+" / "+Math.floor(a.duration/60)+":"+String(Math.floor(a.duration%60)).padStart(2,"0");},500);
 });
 </script>
+<script>addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("fullPlayer").classList.remove("open");document.querySelector("#featuresPanel").classList.remove("open");}});</script>
 </body>
 </html>
