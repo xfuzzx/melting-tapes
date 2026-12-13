@@ -1349,7 +1349,7 @@ document.addEventListener("input",e=>{
 ["play","pause","timeupdate","loadedmetadata","ended"].forEach(ev=>
   document.addEventListener(ev,e=>{ if(e.target.matches && e.target.matches("audio[data-audio-id]")) syncPlayer(e.target); },true));
 $("#tunesText").innerHTML = hand("Just play me some tunes!");
-$("#newsletterText").innerHTML = hand("Join the newsletter");
+$("#newsletterText").innerHTML = hand("Join the Scenesletter");
 let currentTunes = null; let currentTunesId = null;
 $("#langBanner").addEventListener("click", e => {
   if (e.target.closest("#langSelect")) return;
