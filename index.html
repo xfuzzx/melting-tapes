@@ -1358,7 +1358,7 @@ document.addEventListener("pointerdown", e => {
 document.querySelectorAll(".tunes-controls button").forEach(btn=>btn.addEventListener("click",()=>{
   btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
 }));
-$("#tunesPlay").addEventListener("click", () => { if (currentTunes) currentTunes.play(); });
+$("#tunesPlay").addEventListener("click", () => { if (currentTunes) currentTunes.play(); else { const pool=RECORDS.filter(r=>r.published&&(r.playbackUrl||r.audioUrl)); if(pool.length) playTunesRecord(pool[Math.floor(Math.random()*pool.length)]); } });
 $("#tunesPause").addEventListener("click", () => { if (currentTunes) currentTunes.pause(); });
 $("#tunesStop").addEventListener("click", () => { if (currentTunes){ currentTunes.pause(); currentTunes.currentTime = 0; } });
 function playTunesRecord(r){
@@ -1394,7 +1394,15 @@ document.addEventListener("click", e => {
     }
     const pool = RECORDS.filter(r => r.published && (r.playbackUrl || r.audioUrl));
     if (!pool.length) return;
-    playTunesRecord(pool[Math.floor(Math.random() * pool.length)]);
+    if (!currentTunes){
+      const r = pool[Math.floor(Math.random() * pool.length)];
+      let a = audioNodes[r.id];
+      if (!a){ a=document.createElement("audio"); a.preload="none"; a.crossOrigin="anonymous"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
+      if (!a.isConnected) $("#audioVault").appendChild(a);
+      currentTunes=a; currentTunesId=r.id;
+      $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
+    }
+    $("#tunesControls").classList.add("open");
     return;
   }
 
