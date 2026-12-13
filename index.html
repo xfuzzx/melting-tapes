@@ -466,6 +466,13 @@
   .tape{z-index:1!important;pointer-events:none}
   .strip>*{position:relative;z-index:2}
   .strip>.tape{position:absolute;z-index:1!important}
+
+  @media (max-width:640px){
+    .searchrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:14px auto}
+    .searchbox{width:min(300px,88vw);padding:5px 10px;margin:0 auto}
+    .searchbox input{font-size:15px}
+    .searchrow select{font-size:13px;padding:4px 6px;max-width:31vw}
+  }
 </style>
 </head>
 <body>
