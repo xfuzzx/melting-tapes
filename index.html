@@ -1336,7 +1336,7 @@ document.addEventListener("click", e => {
     return;
   }
 
-  if (e.target.closest("#mastheadHome")){ location.reload(); return; }
+  if (e.target.closest("#mastheadHome")){ history.replaceState(null,"",location.pathname+location.search); location.reload(); return; }
 
   if (e.target.closest("[data-contribution-open]")){ contributionOpen = true; render(); return; }
   if (e.target.closest("[data-contribution-request]")){ section = "contact"; page = 1; render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
@@ -1470,11 +1470,11 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 (function(){ const t=$("#mastheadTitle"); const go=()=>{ t.classList.remove("glitch-load"); void t.offsetWidth; t.classList.add("glitch-load"); };
   setTimeout(go,350); })();
   const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
-  if (hash){
+  if (hash && !sessionStorage.getItem("mt-visited")){
     const idx = RECORDS.findIndex(r => r.id === hash);
     if (idx >= 0){ section = "all"; page = Math.floor(idx / PER_PAGE) + 1; }
   }
-  render();
+  sessionStorage.setItem("mt-visited","1"); section = section || "library"; render();
   /* Restart the 0.6s title glitch after first paint so it is actually
      seen on refresh, not spent during page parse/font loading. */
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
