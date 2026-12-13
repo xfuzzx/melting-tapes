@@ -1414,11 +1414,12 @@ function playTunesRecord(r){
   let a = audioNodes[r.id];
   if (!a){ a=document.createElement("audio"); a.preload="none"; a.crossOrigin="anonymous"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
   if (!a.isConnected) $("#audioVault").appendChild(a);
-  Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused) x.pause(); });
+  Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused){ const v=x.volume; let t=0; const iv=setInterval(()=>{t+=50; x.volume=Math.max(0,v*(1-t/500)); if(t>=500){clearInterval(iv);x.pause();x.volume=1;}},50); } });
   currentTunes=a; currentTunesId=r.id;
   $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
   $("#tunesControls").classList.add("open");
-  a.volume=1; a.play().catch(()=>{});
+  a.volume=0; a.play().catch(()=>{});
+  let ft=0; const fiv=setInterval(()=>{ft+=50; a.volume=Math.min(1,ft/500); if(ft>=500)clearInterval(fiv);},50);
 }
 function stepTunes(dir){
   const pool=RECORDS.filter(r=>r.published && (r.playbackUrl||r.audioUrl)).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
