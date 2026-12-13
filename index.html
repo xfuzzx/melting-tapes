@@ -1045,14 +1045,16 @@ async function toggleLike(r){
   }
   setLiked(r.id, true);
   paintLike(r.id);
-  if (hasCounted(r.id)) return; /* re-like after un-like: no second +1 */
-  setCounted(r.id);
+  if (hasCounted(r.id) || r._likeBusy) return;
+  r._likeBusy=true;
   try {
     likeCounts[r.id] = await counterFetch("hit", r.id);
+    setCounted(r.id);
   } catch {
     /* Offline / API down: keep the heart, show local +1 if we had a number. */
     if (likeCounts[r.id] != null) likeCounts[r.id] += 1;
   }
+  r._likeBusy=false;
   paintLike(r.id);
 }
 
@@ -1167,7 +1169,7 @@ const COMMENTS_API = "https://melting-tapes-comments.bandcom.workers.dev";
 const TURNSTILE_SITEKEY = "0x4AAAAAAGrduwf2rBuyxivO";
 const commentsOpen = {}, commentsCache = {};
 let commentCounts = null;
-async function loadCommentCounts(){
+let __ccBusy=false,__ccLast=0; async function loadCommentCounts(){ if(__ccBusy||Date.now()-__ccLast<3000) return; __ccBusy=true; __ccLast=Date.now(); try{ return await loadCommentCountsInner(); } finally { __ccBusy=false; } } async function loadCommentCountsInner(){
   try{
     const res = await fetch(`${COMMENTS_API}/comments/counts`);
     const data = await res.json();
@@ -1610,8 +1612,8 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
   $("#mastheadTitle").innerHTML = hand("Melting Tapezine");
 (function(){ const t=$("#mastheadTitle"); const go=()=>{ t.classList.remove("glitch-load"); void t.offsetWidth; t.classList.add("glitch-load"); };
   setTimeout(go,350); })();
-  const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
-  if (hash && !sessionStorage.getItem("mt-visited")){
+  const hash = decodeURIComponent(location.hash.replace(/^#/, "").split("&")[0]);
+  if (hash){
     const idx = RECORDS.filter(r=>r.published).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).findIndex(r => r.id === hash);
     if (idx >= 0){ section = "all"; page = Math.floor(idx / PER_PAGE) + 1; }
   }
@@ -1903,7 +1905,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
  document.getElementById("fpPlay").addEventListener("click",()=>{if(window.__mixNow&&window.__mixAudio){window.__mixAudio.play();return;}if(currentTunes)currentTunes.play();else{const r=RECORDS.find(x=>x.published);if(r)playTunesRecord(r);}paint();});
  document.getElementById("fpPause").addEventListener("click",()=>{if(window.__mixAudio)window.__mixAudio.pause();if(currentTunes)currentTunes.pause();});
  document.getElementById("fpStop").addEventListener("click",()=>{if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;paint();}});
- document.getElementById("fpPrev").addEventListener("click",()=>{stepTunes(-1);setTimeout(paint,300);});
+ document.getElementById("fpPrev").addEventListener("click",()=>{if(window.__mixNow){document.querySelector("#radioNext").click();return;}stepTunes(-1);setTimeout(paint,300);});
  document.getElementById("fpNext").addEventListener("click",()=>{if(window.__mixNow){document.querySelector("#radioNext").click();return;}stepTunes(1);setTimeout(paint,300);});
  document.getElementById("fpSeek").addEventListener("click",e=>{if(window.__mixNow&&window.__mixAudio){const r=e.currentTarget.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));window.__mixAudio.currentTime=window.__mixNow.start+f*(window.__mixNow.end-window.__mixNow.start);return;}const a=currentTunes;if(!a||!a.duration)return;
    const rect=e.currentTarget.getBoundingClientRect();a.currentTime=(e.clientX-rect.left)/rect.width*a.duration;paint();});
@@ -1930,11 +1932,11 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
    `<div id="pTime" style="margin:8px 0"></div><input id="pSeek" type="range" min="0" max="100" value="0" style="width:100%">`+
    `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">`+
    ["pPrev:Prev","pPlay:Play","pPause:Pause","pStop:Stop","pNext:Next"].map(x=>{const [id,label]=x.split(":");return `<button id="${id}" style="font-family:inherit;font-size:16px;padding:7px 14px;border-radius:999px">${label}</button>`}).join("")+`</div>`;
-  pip.document.getElementById("pPlay").onclick=()=>{if(currentTunes)currentTunes.play();};
-  pip.document.getElementById("pPause").onclick=()=>{if(currentTunes)currentTunes.pause();};
+  pip.document.getElementById("pPlay").onclick=()=>{const a=window.__mixAudio||currentTunes;if(a)a.play();};
+  pip.document.getElementById("pPause").onclick=()=>{const a=window.__mixAudio||currentTunes;if(a)a.pause();};
   pip.document.getElementById("pStop").onclick=()=>{if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;}};
   pip.document.getElementById("pPrev").onclick=()=>stepTunes(-1);
-  pip.document.getElementById("pNext").onclick=()=>stepTunes(1);
+  pip.document.getElementById("pNext").onclick=()=>{if(window.__mixNow)document.querySelector("#radioNext").click();else stepTunes(1);};
   const seek=pip.document.getElementById("pSeek");
   seek.oninput=()=>{if(currentTunes&&currentTunes.duration)currentTunes.currentTime=seek.value/100*currentTunes.duration;};
   setInterval(()=>{const a=currentTunes;if(!a||!a.duration)return;
@@ -1974,7 +1976,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
     RECORDS.filter(r=>r.published&&r.playbackUrl&&r.notes).forEach(r=>{
       const lines=r.notes.split("\n").map(x=>x.trim()).filter(Boolean);
       const songs=[];
-      lines.forEach(l=>{ const m=l.match(/^(\d+):(\d{2})(?::(\d{2}))?\s+(.+)$/); if(m){ const sec=m[3]?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]); songs.push({sec,title:m[4]}); } });
+      lines.forEach(l=>{ let m=l.match(/^(?:\d+[.)]\s*)?(\d+):(\d{2})(?::(\d{2}))?\s+(.+)$/); if(m){ const sec=m[3]?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]); songs.push({sec,title:m[4].trim()}); return; } m=l.match(/^(?:\d+[.)]\s*)?(.+?)\s+(\d+):(\d{2})(?::(\d{2}))?$/); if(m){ const sec=m[4]?(+m[2])*3600+(+m[3])*60+(+m[4]):(+m[2])*60+(+m[3]); songs.push({sec,title:m[1].trim()}); } }); songs.sort((a,b)=>a.sec-b.sec);
       songs.forEach((sg,i)=>out.push({artist:r.artist,venue:r.venue,city:r.city,date:r.date,genre:r.genre,art:r.artworkUrl,url:r.playbackUrl,start:sg.sec,end:(songs[i+1]?songs[i+1].sec:(r.durationSec||sg.sec+180)),title:sg.title}));
     }); return out;
   }
@@ -2006,7 +2008,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
 <script>(function(){const b=document.querySelector("#downBtn");const upd=()=>{b.style.display=(innerHeight+scrollY<document.body.scrollHeight-80&&scrollY<600)?"block":"none";};addEventListener("scroll",upd,{passive:true});upd();b.addEventListener("click",()=>scrollTo({top:document.body.scrollHeight,behavior:"smooth"}));})();</script>
 <script>
 document.querySelector("#modeMix").addEventListener("click",()=>{document.querySelector("#mixBox").style.display="block";document.querySelector("#fpList").style.display="none";document.getElementById("fullPlayer").scrollTop=0;document.querySelector("#radioPlay").click();});
-document.querySelector("#modeLive").addEventListener("click",()=>{window.__mixNow=null;document.querySelector("#mixBox").style.display="none";document.querySelector("#fpList").style.display="";});
+document.querySelector("#modeLive").addEventListener("click",()=>{if(window.__mixAudio)window.__mixAudio.pause();window.__mixNow=null;document.querySelector("#mixBox").style.display="none";document.querySelector("#fpList").style.display="";});
 document.querySelector("#mixInfo").addEventListener("click",()=>{const t=document.querySelector("#mixInfoText");t.style.display=t.style.display==="none"?"block":"none";});
 </script>
 <script>["refreshBtn","downBtn","topBtn"].forEach(id=>{const b=document.getElementById(id);if(b){document.body.appendChild(b);b.removeAttribute("style");b.style.cssText="position:fixed;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.35);backdrop-filter:blur(2px);font-size:18px;cursor:pointer;display:block";}});document.getElementById("downBtn").style.bottom="246px";document.getElementById("refreshBtn").style.bottom="198px";document.getElementById("topBtn").style.bottom="150px";</script></body>
