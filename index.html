@@ -1897,5 +1897,29 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
 });
 </script>
 <script>addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("fullPlayer").classList.remove("open");document.querySelector("#featuresPanel").classList.remove("open");}});</script>
+
+<script>
+/* Force DIY punk buttons on mobile: inline styles beat iOS Safari
+   default button rendering and any cached stylesheet. */
+(function(){
+  function diyButtons(){
+    if(innerWidth>900) return;
+    document.querySelectorAll("#fullPlayer button").forEach((b,i)=>{
+      b.style.setProperty("font-family","'Permanent Marker',cursive","important");
+      b.style.setProperty("background",i%2?"#000":"#fff","important");
+      b.style.setProperty("color",i%2?"#fff":"#000","important");
+      b.style.setProperty("border","3px solid #000","important");
+      b.style.setProperty("border-radius","5px 12px 6px 13px/13px 6px 12px 5px","important");
+      b.style.setProperty("box-shadow","3px 3px 0 #000","important");
+      b.style.setProperty("transform",i%2?"rotate(1deg)":"rotate(-1deg)","important");
+      b.style.setProperty("-webkit-appearance","none","important");
+      b.style.setProperty("appearance","none","important");
+    });
+  }
+  addEventListener("resize",diyButtons);
+  document.getElementById("fullPlayerBtn").addEventListener("click",()=>setTimeout(diyButtons,50));
+  diyButtons();
+})();
+</script>
 </body>
 </html>
