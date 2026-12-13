@@ -580,6 +580,7 @@
 
   #notifyBtn{max-width:210px!important;white-space:normal!important;text-align:center;line-height:1.25}
 </style>
+<style>.radio-diy{font-family:'Permanent Marker',cursive!important;text-transform:uppercase;background:#000!important;color:#fff!important;border:3px solid #000!important;border-radius:4px 10px 5px 11px!important;box-shadow:3px 3px 0 #000;transform:rotate(-1deg);padding:6px 12px;margin:3px;-webkit-appearance:none;appearance:none}.radio-diy:nth-of-type(even){background:#fff!important;color:#000!important;transform:rotate(1deg)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1656,9 +1657,9 @@ function googleTranslateElementInit(){
   <div class="hand" style="border:2px solid #000;padding:8px;margin:8px 0;background:#fff">
     <div style="font-size:18px">📻 MIXTAPE RADIO</div>
     <div id="radioNow" style="font-size:13px;margin:6px 0">All songs, all bands, random</div>
-    <button type="button" id="radioPlay">▶ Play radio</button>
-    <button type="button" id="radioNext">⏭ Next song</button>
-    <button type="button" id="radioStop">⏹ Stop</button>
+    <button type="button" id="radioPlay" class="radio-diy">▶ Play radio</button>
+    <button type="button" id="radioNext" class="radio-diy">⏭ Next song</button>
+    <button type="button" id="radioStop" class="radio-diy">⏹ Stop</button> <button type="button" id="radioResume" class="radio-diy">↻ Resume</button>
   </div>
   <label class="hand">Speed <select id="speedSel"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
   <a href="qr.html">📷 QR poster</a>
@@ -1980,7 +1981,9 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
   }
   document.querySelector("#radioPlay").addEventListener("click",()=>{ if(audio.paused&&audio.src&&endAt) audio.play().catch(()=>{}); else playNext(); });
   document.querySelector("#radioNext").addEventListener("click",playNext);
-  document.querySelector("#radioStop").addEventListener("click",()=>{ audio.pause(); clearInterval(timer); document.querySelector("#radioNow").textContent="All songs, all bands, random"; });
+  let stoppedAt=0;
+  document.querySelector("#radioStop").addEventListener("click",()=>{ stoppedAt=audio.currentTime; audio.pause(); clearInterval(timer); });
+  document.querySelector("#radioResume").addEventListener("click",()=>{ if(audio.src&&endAt){ audio.currentTime=stoppedAt||audio.currentTime; audio.play().catch(()=>{}); clearInterval(timer); timer=setInterval(()=>{ if(audio.currentTime>=endAt-0.5) playNext(); },500); } else playNext(); });
 })();
 </script>
 <button id="refreshBtn" type="button" title="Refresh page" style="position:fixed;left:50%;transform:translateX(-50%) rotate(-1deg);bottom:10px;z-index:997;background:#fff;color:#000;border:2px solid #000;border-radius:3px 8px 4px 9px;box-shadow:3px 3px 0 #000;font-family:'Permanent Marker',cursive;font-size:14px;padding:5px 14px;cursor:pointer">↻ Refresh</button>
