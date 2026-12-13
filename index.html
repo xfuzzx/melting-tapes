@@ -1193,7 +1193,7 @@ function render(){
   /* section tabs */
   $("#sections").innerHTML = SECTIONS.map(s =>
     `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${(section===s.key)||(s.key==='library'&&section==='all')}">${hand(s.label)}</button>`
-  ).join("") + ((section==="library"||section==="all") ? `<span class="view-toggle"><button type="button" class="tab strip hand" data-view="library" aria-selected="${section==="library"}">▦ Live Tapes</button><button type="button" class="tab strip hand" data-view="all" aria-selected="${section==="all"}">☰ Live Rec</button></span>` : "");
+  ).join("") + ((section==="library"||section==="all") ? `<span class="view-toggle"><button type="button" class="tab strip hand" data-view="library" aria-selected="${section==="library"}">▦ Standard</button><button type="button" class="tab strip hand" data-view="all" aria-selected="${section==="all"}">☰ Detailed</button></span>` : "");
   $("#searchRow").style.display = (section === "contact" || section === "interview") ? "none" : "";
   $("#mergedBanner").style.display = (section === "contact" || section === "interview") ? "none" : ""; var mg=$("#mergedGuestbookComments"); if(mg) mg.innerHTML = commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""; loadCommentCounts();
 
