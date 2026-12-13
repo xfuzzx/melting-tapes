@@ -552,6 +552,21 @@
   .searchbox{gap:14px}
   .searchbox input{padding-left:4px}
   #topBtn{bottom:150px}
+
+  @media (max-width:900px){
+    #fullPlayer button,#fullPlayer .fp-item-controls button{
+      font-family:var(--marker)!important;
+      background:#fff!important;color:#000!important;
+      border:3px solid #000!important;
+      border-radius:5px 12px 6px 13px/13px 6px 12px 5px!important;
+      box-shadow:3px 3px 0 #000!important;
+      transform:rotate(-1deg)!important;
+      text-transform:uppercase!important;letter-spacing:.02em!important;
+      -webkit-appearance:none!important;appearance:none!important;
+    }
+    #fullPlayer .fp-controls button:nth-child(even){transform:rotate(1deg)!important;background:#000!important;color:#fff!important}
+    #fullPlayer button:active{transform:translate(2px,2px) rotate(0deg)!important;box-shadow:1px 1px 0 #000!important}
+  }
 </style>
 </head>
 <body>
