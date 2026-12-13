@@ -504,6 +504,19 @@
     .tunes-now{font-size:17px}
     .tunes-time{font-size:16px}
   }
+
+  #fullPlayer{position:fixed;inset:0;z-index:500;background:#050505;color:#fff;display:none;overflow:auto;padding:28px;font-family:var(--marker)}
+  #fullPlayer.open{display:block}
+  #fullPlayer .fp-card{max-width:1100px;margin:0 auto;background:#fff;color:#000;border:3px solid #000;box-shadow:6px 6px 0 rgba(255,255,255,.35);padding:24px;transform:rotate(-.3deg)}
+  #fullPlayer h2{font-size:42px;margin:0 0 6px;text-transform:uppercase}
+  #fullPlayer .fp-meta{font-size:20px;line-height:1.5}
+  #fullPlayer .fp-controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+  #fullPlayer button{font-family:var(--marker);font-size:19px;background:#000;color:#fff;border:2.5px solid #000;padding:8px 16px;cursor:pointer;text-transform:uppercase}
+  #fullPlayer .fp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}
+  #fullPlayer .fp-item{background:#fff;color:#000;text-align:left;text-transform:none}
+  #fullPlayer .fp-item.active{background:#000;color:#fff}
+  #fullPlayer .fp-seek{height:34px;border:2.5px solid #000;background:repeating-linear-gradient(90deg,#000 0 3px,#fff 3px 7px);position:relative;cursor:pointer;margin:14px 0}
+  #fullPlayer .fp-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,0,0,.75);width:0}
 </style>
 </head>
 <body>
@@ -536,7 +549,7 @@
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Just play me some tunes!"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div class="tunes-now"><span id="tunesNow"></span></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -1713,7 +1726,7 @@ document.querySelector("#voteBtn").addEventListener("click",async e=>{
     if(r){ document.body.classList.add("embed-mode"); } }
   const m=location.hash.match(/^#([^&]+)(?:&t=(\d+))?/);
   if(m&&m[2]){ setTimeout(()=>{ stashAudio(); const a=audioNodes[m[1]];
-    if(a){ const go=()=>{a.currentTime=+m[2];}; a.duration?go():a.addEventListener("loadedmetadata",go,{once:true}); a.play(); } },800); }
+    if(a){ const go=()=>{a.currentTime=+m[2];}; a.duration?go():a.addEventListener("loadedmetadata",go,{once:true}); } },800); }
 })();
 document.querySelector("#notifyBtn").addEventListener("click",()=>{
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1741,5 +1754,42 @@ seek.addEventListener("click",function(e){e.stopPropagation();var a=cur();if(!a|
 <button id="topBtn" type="button" aria-label="Scroll to top">↑</button>
 <script>addEventListener("scroll",()=>{document.getElementById("topBtn").classList.toggle("show",scrollY>600)},{passive:true});
 document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
+
+<div id="fullPlayer" role="dialog" aria-label="Full screen music player"><div class="fp-card">
+<button type="button" id="fpClose" style="float:right">✕ Close</button>
+<h2 id="fpArtist">Melting Tapes</h2><div class="fp-meta" id="fpMeta">Pick a tape below — nothing plays until you press play.</div>
+<div class="fp-seek" id="fpSeek"><div class="fp-fill" id="fpFill"></div></div><div id="fpTime">0:00 / 0:00</div>
+<div class="fp-controls"><button type="button" id="fpPrev">⏮ Prev</button><button type="button" id="fpPlay">▶ Play</button><button type="button" id="fpPause">⏸ Pause</button><button type="button" id="fpStop">⏹ Stop</button><button type="button" id="fpNext">Next ⏭</button></div>
+<div class="fp-list" id="fpList"></div></div></div>
+<script>
+(function(){
+ const fp=document.getElementById("fullPlayer");
+ function fmt2(x){x=Math.max(0,Math.floor(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")}
+ function curRec(){return RECORDS.find(r=>r.id===currentTunesId)||null}
+ function paint(){
+   const r=curRec();
+   if(r){document.getElementById("fpArtist").textContent=r.artist;
+     document.getElementById("fpMeta").textContent=r.title+" · "+r.date+" · "+r.venue+" · "+r.city+" · Genre: "+r.genre+" · Source: "+(r.source||"");}
+   document.querySelectorAll(".fp-item").forEach(b=>b.classList.toggle("active",b.dataset.id===currentTunesId));
+   const a=currentTunes;
+   if(a&&a.duration){document.getElementById("fpFill").style.width=(a.currentTime/a.duration*100)+"%";
+     document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
+ }
+ document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).map(r=>
+  `<button type="button" class="fp-item" data-id="${r.id}"><b>${r.artist}</b><br>${r.title}<br>${r.date} · ${r.city}<br>${r.genre}</button>`).join("");
+ document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",()=>{
+   const r=RECORDS.find(x=>x.id===b.dataset.id); if(r){playTunesRecord(r); paint();}}));
+ document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");paint();});
+ document.getElementById("fpClose").addEventListener("click",()=>fp.classList.remove("open"));
+ document.getElementById("fpPlay").addEventListener("click",()=>{if(currentTunes)currentTunes.play();else{const r=RECORDS.find(x=>x.published);if(r)playTunesRecord(r);}paint();});
+ document.getElementById("fpPause").addEventListener("click",()=>{if(currentTunes)currentTunes.pause();});
+ document.getElementById("fpStop").addEventListener("click",()=>{if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;paint();}});
+ document.getElementById("fpPrev").addEventListener("click",()=>{stepTunes(-1);setTimeout(paint,300);});
+ document.getElementById("fpNext").addEventListener("click",()=>{stepTunes(1);setTimeout(paint,300);});
+ document.getElementById("fpSeek").addEventListener("click",e=>{const a=currentTunes;if(!a||!a.duration)return;
+   const rect=e.currentTarget.getBoundingClientRect();a.currentTime=(e.clientX-rect.left)/rect.width*a.duration;paint();});
+ setInterval(()=>{if(fp.classList.contains("open"))paint();},500);
+})();
+</script>
 </body>
 </html>
