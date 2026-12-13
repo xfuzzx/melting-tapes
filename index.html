@@ -1653,6 +1653,13 @@ function googleTranslateElementInit(){
 <div id="featuresPanel">
   <button type="button" data-comment-btn="guestbook">💬 Guestbook · <span data-comment-count="guestbook">—</span></button><div id="mergedGuestbookComments"></div>
   <button type="button" id="randomTape">🎲 Random tape</button>
+  <div class="hand" style="border:2px solid #000;padding:8px;margin:8px 0;background:#fff">
+    <div style="font-size:18px">📻 MIXTAPE RADIO</div>
+    <div id="radioNow" style="font-size:13px;margin:6px 0">All songs, all bands, random</div>
+    <button type="button" id="radioPlay">▶ Play radio</button>
+    <button type="button" id="radioNext">⏭ Next song</button>
+    <button type="button" id="radioStop">⏹ Stop</button>
+  </div>
   <label class="hand">Speed <select id="speedSel"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
   <a href="qr.html">📷 QR poster</a>
   <button type="button" id="bassBtn">🔊 Bass boost: off</button>
@@ -1947,6 +1954,33 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
   addEventListener("resize",diyButtons);
   document.getElementById("fullPlayerBtn").addEventListener("click",()=>setTimeout(diyButtons,50));
   diyButtons(); setInterval(diyButtons,600);
+})();
+</script>
+<script>
+(function(){
+  let queue=[],idx=0,audio=new Audio(),endAt=0,timer=null;
+  function tracks(){ const out=[];
+    RECORDS.filter(r=>r.published&&r.playbackUrl&&r.notes).forEach(r=>{
+      const lines=r.notes.split("\n").map(x=>x.trim()).filter(Boolean);
+      const songs=[];
+      lines.forEach(l=>{ const m=l.match(/^(\d+):(\d{2})(?::(\d{2}))?\s+(.+)$/); if(m){ const sec=m[3]?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]); songs.push({sec,title:m[4]}); } });
+      songs.forEach((sg,i)=>out.push({artist:r.artist,venue:r.venue,city:r.city,date:r.date,url:r.playbackUrl,start:sg.sec,end:(songs[i+1]?songs[i+1].sec:(r.durationSec||sg.sec+180)),title:sg.title}));
+    }); return out;
+  }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function playNext(){ if(!queue.length){ queue=shuffle(tracks()); idx=0; }
+    if(idx>=queue.length){ queue=shuffle(tracks()); idx=0; }
+    const t=queue[idx++]; endAt=t.end;
+    document.querySelector("#radioNow").textContent="📻 "+t.artist+" — "+t.title+" · "+t.venue+", "+t.city+" ("+t.date+")";
+    document.querySelectorAll("audio").forEach(x=>{try{x.pause()}catch(e){}});
+    if(audio.src.indexOf(t.url)===-1) audio.src=t.url;
+    const go=()=>{ audio.currentTime=t.start; audio.play().catch(()=>{}); };
+    if(audio.readyState>=1) go(); else audio.addEventListener("loadedmetadata",go,{once:true});
+    clearInterval(timer); timer=setInterval(()=>{ if(audio.currentTime>=endAt-0.5) playNext(); },500);
+  }
+  document.querySelector("#radioPlay").addEventListener("click",()=>{ if(audio.paused&&audio.src&&endAt) audio.play().catch(()=>{}); else playNext(); });
+  document.querySelector("#radioNext").addEventListener("click",playNext);
+  document.querySelector("#radioStop").addEventListener("click",()=>{ audio.pause(); clearInterval(timer); document.querySelector("#radioNow").textContent="All songs, all bands, random"; });
 })();
 </script>
 </body>
