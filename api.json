@@ -1,0 +1,139 @@
+{
+  "name": "Melting Tapezine API",
+  "version": 1,
+  "base": "https://xfuzzx.github.io/melting-tapes/",
+  "recordings": [
+    {
+      "id": "toy-dolls-nuernberg-2019-10-07",
+      "artist": "Toy Dolls (UK)",
+      "title": "Full Concert Rec @ Hirsch, Nürnberg, De (07.10.2019)",
+      "date": "2019-10-07",
+      "venue": "@Hirsch",
+      "city": "Nürnberg, Germany",
+      "genre": "Punk",
+      "durationSec": 4754,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/toy-dolls-nuernberg-2019.m4a"
+    },
+    {
+      "id": "the-devils-fuerth-2019-11-16",
+      "artist": "The Devils (Italy)",
+      "title": "Full Concert Rec @ Fürth, De (16.11.2019)",
+      "date": "2019-11-16",
+      "venue": "@Fürth",
+      "city": "Fürth, Germany",
+      "genre": "Garage / Rock n'Roll",
+      "durationSec": 1552,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/the-devils-fuerth-2019.m4a"
+    },
+    {
+      "id": "technopolice-bayreuth-2026-04-13",
+      "artist": "Technopolice (France)",
+      "title": "Full Concert Rec @ Schokofabrik, Bayreuth, De (13.04.2026)",
+      "date": "2026-04-13",
+      "venue": "@Schokofabrik",
+      "city": "Bayreuth, Germany",
+      "genre": "Egg Punk",
+      "durationSec": 2307,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/technopolice-bayreuth-2026.m4a"
+    },
+    {
+      "id": "itches-fuerth-2026-05-04",
+      "artist": "Itches (Belgium)",
+      "title": "Full Concert Rec @ KunstKeller o27, Fürth, De (04.05.2026)",
+      "date": "2026-05-04",
+      "venue": "@KunstKeller o27",
+      "city": "Fürth, Germany",
+      "genre": "Garage Punk",
+      "durationSec": 3658,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/itches-fuerth-2026.m4a"
+    },
+    {
+      "id": "orb-munich-2026-06-09",
+      "artist": "O.R.B (Australia)",
+      "title": "Full Concert Rec @ Milla Club, Munich, De (09.06.2026)",
+      "date": "2026-06-09",
+      "venue": "@Milla Club",
+      "city": "Munich, Germany",
+      "genre": "Psychedelic Rock",
+      "durationSec": 2972,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/orb-munich-2026.m4a"
+    },
+    {
+      "id": "defiance-fuerth-2026-06-19",
+      "artist": "Defiance (Germany)",
+      "title": "Full Concert Rec @ KunstKeller o27, Fürth, De (19.06.2026)",
+      "date": "2026-06-19",
+      "venue": "@KunstKeller o27",
+      "city": "Fürth, Germany",
+      "genre": "Hardcore Punk",
+      "durationSec": 1471,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/defiance-fuerth-2026.m4a"
+    },
+    {
+      "id": "meatbodies-nuernberg-2026-08-19",
+      "artist": "Meatbodies (U.S.A)",
+      "title": "Full Concert Rec @ Z-Bau, Nürnberg, De (19.08.2026)",
+      "date": "2026-08-19",
+      "venue": "@Z-Bau",
+      "city": "Nürnberg, Germany",
+      "genre": "Psychedelic Garage / Punk",
+      "durationSec": 3712,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/meatbodies-nuernberg-2026.m4a"
+    },
+    {
+      "id": "hassan-k-fuerth-2026-09-10",
+      "artist": "Hassan K. (France)",
+      "title": "Full Concert Rec @ KunstKeller o27, Fürth, De (10.09.2026)",
+      "date": "2026-09-10",
+      "venue": "@KunstKeller o27",
+      "city": "Fürth, Germany",
+      "genre": "DIY / psych trance / experimental",
+      "durationSec": 2849,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/hassan-k-fuerth-2026.m4a"
+    },
+    {
+      "id": "cosmic-kitten-fuerth-2026-10-13",
+      "artist": "Cosmic Kitten (U.S.A)",
+      "title": "Full Concert Rec @ KunstKeller o27, Fürth, De (13.10.2026)",
+      "date": "2026-10-13",
+      "venue": "@KunstKeller o27",
+      "city": "Fürth, Germany",
+      "genre": "Alternative / Punk / Grunge",
+      "durationSec": 2803,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/cosmic-kitten-fuerth-2026.m4a"
+    },
+    {
+      "id": "kosmetika-fuerth-2026-12-09",
+      "artist": "Kosmetika (AUSTRALIA)",
+      "title": "FULL CONCERT REC @ KunStkeller o27, Fürth, De (09.12.2026)",
+      "date": "2026-12-09",
+      "venue": "@KunstKeller o27",
+      "city": "Fürth, Germany",
+      "genre": "Synth Punk / ART NEW WAVE",
+      "durationSec": 3113,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/kosmetika-fuerth-2026.m4a"
+    },
+    {
+      "id": "angine-de-poitrine-hamburg-2026-10-28",
+      "artist": "Angine de Poitrine (Canada)",
+      "title": "Full Concert Rec @ Große Freiheit 36, Hamburg, DE (28.10.2026)",
+      "date": "2026-10-28",
+      "venue": "Große Freiheit 36",
+      "city": "Hamburg, Germany",
+      "genre": "Math Rock / Psychedelic /Experimental",
+      "durationSec": 4093,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/angine-de-poitrine-hamburg-2026.m4a"
+    },
+    {
+      "id": "fuzz-berlin-2023-03-02",
+      "artist": "FUZZ (U.S.A)",
+      "title": "FuLL CONCERT REC @ SO36, BERLIN, DE (02.03.2023)",
+      "date": "2023-03-02",
+      "venue": "SO36",
+      "city": "Berlin, GERMANY",
+      "genre": "Garage RocK/ PsYchedelic",
+      "durationSec": 4719,
+      "audio": "https://xfuzzx.github.io/melting-tapes/audio/fuzz-so36-2023.m4a"
+    }
+  ]
+}
