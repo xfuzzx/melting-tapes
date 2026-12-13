@@ -1375,7 +1375,7 @@ document.addEventListener("click", e => {
   if (tab){ section = tab.dataset.section; page = 1; render(); return; }
 
   const pg = e.target.closest("[data-page]");
-  if (pg){ page = Number(pg.dataset.page); render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  if (pg){ page = Number(pg.dataset.page); render(); const first=document.querySelector("#main .card"); if(first) first.scrollIntoView({behavior:"smooth",block:"start"}); return; }
 
   const commentLib = e.target.closest("[data-comment-library]");
   if (commentLib){
