@@ -1836,10 +1836,19 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
   pip.document.body.style.cssText="margin:0;background:#050505;color:#fff;font-family:'Permanent Marker',cursive;text-align:center;padding:16px";
   pip.document.body.innerHTML=(r&&r.artworkUrl?`<img src="${r.artworkUrl}" style="width:100%;border-radius:14px;border:3px solid #fff">`:"")+
    `<h2>${r?r.artist:"Melting Tapes"}</h2><p>${r?r.genre+" · "+r.venue+" · "+(r.date||"").slice(0,4):""}</p>`+
-   `<button id="pPlay" style="font-family:inherit;font-size:18px;padding:8px 18px;border-radius:999px">▶ Play</button> `+
-   `<button id="pPause" style="font-family:inherit;font-size:18px;padding:8px 18px;border-radius:999px">⏸ Pause</button>`;
+   `<div id="pTime" style="margin:8px 0"></div><input id="pSeek" type="range" min="0" max="100" value="0" style="width:100%">`+
+   `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">`+
+   ["pPrev:⏮ Prev","pPlay:▶ Play","pPause:⏸ Pause","pStop:⏹ Stop","pNext:Next ⏭"].map(x=>{const [id,label]=x.split(":");return `<button id="${id}" style="font-family:inherit;font-size:16px;padding:7px 14px;border-radius:999px">${label}</button>`}).join("")+`</div>`;
   pip.document.getElementById("pPlay").onclick=()=>{if(currentTunes)currentTunes.play();};
   pip.document.getElementById("pPause").onclick=()=>{if(currentTunes)currentTunes.pause();};
+  pip.document.getElementById("pStop").onclick=()=>{if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;}};
+  pip.document.getElementById("pPrev").onclick=()=>stepTunes(-1);
+  pip.document.getElementById("pNext").onclick=()=>stepTunes(1);
+  const seek=pip.document.getElementById("pSeek");
+  seek.oninput=()=>{if(currentTunes&&currentTunes.duration)currentTunes.currentTime=seek.value/100*currentTunes.duration;};
+  setInterval(()=>{const a=currentTunes;if(!a||!a.duration)return;
+    seek.value=a.currentTime/a.duration*100;
+    pip.document.getElementById("pTime").textContent=Math.floor(a.currentTime/60)+":"+String(Math.floor(a.currentTime%60)).padStart(2,"0")+" / "+Math.floor(a.duration/60)+":"+String(Math.floor(a.duration%60)).padStart(2,"0");},500);
 });
 </script>
 </body>
