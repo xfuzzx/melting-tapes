@@ -484,6 +484,11 @@
     .tab{font-size:23px}
     .tile .artist{font-size:27px}
   }
+
+  .view-toggle{display:inline-flex;gap:8px;margin-left:14px;vertical-align:middle}
+  .view-toggle .tab{font-size:15px;padding:6px 12px}
+  .view-toggle .tab[aria-selected="true"]{background:#000;color:#fff}
+  @media(max-width:640px){.view-toggle{margin:10px 0 0}}
 </style>
 </head>
 <body>
@@ -785,7 +790,6 @@ const COUNTER_BASE = "https://abacus.jasoncameron.dev";
 /* ---------------- state ---------------- */
 const SECTIONS = [
   { key: "library",   label: "Live Tapes" },
-  { key: "all",       label: "Live Rec" },
   { key: "interview", label: "InterZine" },
   { key: "contact",   label: "Contact / Info" }
 ];
@@ -1185,8 +1189,8 @@ function render(){
   stashAudio();
   /* section tabs */
   $("#sections").innerHTML = SECTIONS.map(s =>
-    `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${section === s.key}">${hand(s.label)}</button>`
-  ).join("");
+    `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${(section===s.key)||(s.key==='library'&&section==='all')}">${hand(s.label)}</button>`
+  ).join("") + ((section==="library"||section==="all") ? `<span class="view-toggle"><button type="button" class="tab strip hand" data-view="library" aria-selected="${section==="library"}">▦ Live Tapes</button><button type="button" class="tab strip hand" data-view="all" aria-selected="${section==="all"}">☰ Live Rec</button></span>` : "");
   $("#searchRow").style.display = (section === "contact" || section === "interview") ? "none" : "";
   $("#mergedBanner").style.display = (section === "contact" || section === "interview") ? "none" : ""; var mg=$("#mergedGuestbookComments"); if(mg) mg.innerHTML = commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""; loadCommentCounts();
 
@@ -1359,6 +1363,8 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-contribution-open]")){ contributionOpen = true; render(); return; }
   if (e.target.closest("[data-contribution-request]")){ section = "contact"; page = 1; render(); window.scrollTo({top:0, behavior:"smooth"}); return; }
 
+  const viewBtn = e.target.closest("[data-view]");
+  if (viewBtn){ section = viewBtn.dataset.view; page = 1; render(); return; }
   const tab = e.target.closest("[data-section]");
   if (tab){ section = tab.dataset.section; page = 1; render(); return; }
 
