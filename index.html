@@ -1817,7 +1817,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
      document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
  }
  document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>
-  `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px"><button type="button" data-fp-play="${r.id}">▶ Play</button><button type="button" data-fp-pause="${r.id}">⏸ Pause</button><button type="button" data-fp-stop="${r.id}">⏹ Stop</button></div></div>`).join("");
+  `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center"><input type="range" class="fp-item-seek" data-fp-seek="${r.id}" min="0" max="100" value="0" style="width:100%"><span class="fp-item-time" data-fp-time="${r.id}">0:00 / ${r.durationSec?fmt2(r.durationSec):"0:00"}</span><button type="button" data-fp-play="${r.id}">▶ Play</button><button type="button" data-fp-pause="${r.id}">⏸ Pause</button><button type="button" data-fp-stop="${r.id}">⏹ Stop</button></div></div>`).join("");
  document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",e=>{
    document.querySelectorAll(".fp-item-controls").forEach(c=>c.style.display="none");
    const c=b.querySelector(".fp-item-controls"); if(c)c.style.display="flex";
@@ -1836,7 +1836,15 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
  document.getElementById("fpNext").addEventListener("click",()=>{stepTunes(1);setTimeout(paint,300);});
  document.getElementById("fpSeek").addEventListener("click",e=>{const a=currentTunes;if(!a||!a.duration)return;
    const rect=e.currentTarget.getBoundingClientRect();a.currentTime=(e.clientX-rect.left)/rect.width*a.duration;paint();});
- setInterval(()=>{if(fp.classList.contains("open"))paint();},500);
+ document.querySelectorAll("[data-fp-seek]").forEach(inp=>inp.addEventListener("input",()=>{
+   const a=audioNodes[inp.dataset.fpSeek]; if(a&&a.duration)a.currentTime=inp.value/100*a.duration;}));
+ setInterval(()=>{if(!fp.classList.contains("open"))return;paint();
+   document.querySelectorAll("[data-fp-seek]").forEach(inp=>{const a=audioNodes[inp.dataset.fpSeek];
+     if(a&&a.duration)inp.value=a.currentTime/a.duration*100;});
+   document.querySelectorAll("[data-fp-time]").forEach(el=>{const a=audioNodes[el.dataset.fpTime];
+     const r=RECORDS.find(x=>x.id===el.dataset.fpTime);
+     el.textContent=fmt2(a?a.currentTime:0)+" / "+fmt2(a&&a.duration?a.duration:(r?r.durationSec:0));});
+ },500);
 })();
 </script>
 
