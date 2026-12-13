@@ -1975,7 +1975,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
       const lines=r.notes.split("\n").map(x=>x.trim()).filter(Boolean);
       const songs=[];
       lines.forEach(l=>{ const m=l.match(/^(\d+):(\d{2})(?::(\d{2}))?\s+(.+)$/); if(m){ const sec=m[3]?(+m[1])*3600+(+m[2])*60+(+m[3]):(+m[1])*60+(+m[2]); songs.push({sec,title:m[4]}); } });
-      songs.forEach((sg,i)=>out.push({artist:r.artist,venue:r.venue,city:r.city,date:r.date,url:r.playbackUrl,start:sg.sec,end:(songs[i+1]?songs[i+1].sec:(r.durationSec||sg.sec+180)),title:sg.title}));
+      songs.forEach((sg,i)=>out.push({artist:r.artist,venue:r.venue,city:r.city,date:r.date,genre:r.genre,art:r.artworkUrl,url:r.playbackUrl,start:sg.sec,end:(songs[i+1]?songs[i+1].sec:(r.durationSec||sg.sec+180)),title:sg.title}));
     }); return out;
   }
   function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -1983,6 +1983,10 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
     if(idx>=queue.length){ queue=shuffle(tracks()); idx=0; }
     const t=queue[idx++]; endAt=t.end;
     document.querySelector("#radioNow").textContent="📻 "+t.artist+" — "+t.title+" · "+t.venue+", "+t.city+" ("+t.date+")";
+    document.getElementById("fpArtist").textContent=t.artist;
+    document.getElementById("fpMeta").textContent="📻 Mixtape: "+t.title;
+    const art=document.getElementById("fpArt"); if(t.art){art.src=t.art;art.style.display="block";}
+    document.getElementById("fpChips").innerHTML=[t.genre,t.venue,t.city,t.date].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
     document.querySelectorAll("audio").forEach(x=>{try{x.pause()}catch(e){}});
     if(audio.src.indexOf(t.url)===-1) audio.src=t.url;
     const go=()=>{ audio.currentTime=t.start; audio.play().catch(()=>{}); };
