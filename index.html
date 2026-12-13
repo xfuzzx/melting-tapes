@@ -1856,8 +1856,14 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
 <div id="mixInfoText" style="display:none;font-size:14px;margin:8px auto;max-width:520px">Mixtape Radio shuffles single songs from all tapes and all bands, like a radio. Full live recording plays one whole concert.</div>
 </div>
 <div id="mixBox" style="display:none">
-  <div class="hand" style="border:2px solid #000;padding:8px;margin:8px 0;background:#fff">
+  <div class="hand" style="border:2px solid #000;padding:8px;margin:8px 0;background:#fff;color:#000">
     <div style="font-size:18px">📻 MIXTAPE RADIO</div>
+    <div id="radioNow" style="font-size:13px;margin:6px 0">All songs, all bands, random</div>
+    <button type="button" id="radioPlay" class="radio-diy">▶ Play radio</button>
+    <button type="button" id="radioNext" class="radio-diy">⏭ Next song</button>
+    <button type="button" id="radioStop" class="radio-diy">⏹ Stop</button>
+    <button type="button" id="radioResume" class="radio-diy">Resume</button>
+  </div>
 </div>
 <div class="fp-list" id="fpList"></div></div></div>
 <script>
