@@ -1825,10 +1825,10 @@ seek.addEventListener("click",function(e){e.stopPropagation();var a=cur();if(!a|
 document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));</script>
 
 <div id="fullPlayer" role="dialog" aria-label="Full screen music player"><div class="fp-card">
-<button type="button" id="fpClose" style="float:right">✕ Close</button>
+<button type="button" id="fpClose" style="float:right">Close</button>
 <h2 id="fpArtist">Melting Tapezine</h2><img id="fpArt" alt="Artwork"><div class="fp-chips" id="fpChips"></div><div class="fp-meta" id="fpMeta">Pick a tape below — nothing plays until you press play.</div>
 <div class="fp-seek" id="fpSeek"><div class="fp-fill" id="fpFill"></div></div><div id="fpTime">0:00 / 0:00</div>
-<div class="fp-controls"><button type="button" id="fpPrev">⏮ Prev</button><button type="button" id="fpPlay">▶ Play</button><button type="button" id="fpPause">⏸ Pause</button><button type="button" id="fpStop">⏹ Stop</button><button type="button" id="fpNext">Next ⏭</button><button type="button" id="fpPip">🗔 PiP</button></div>
+<div class="fp-controls"><button type="button" id="fpPrev">Prev</button><button type="button" id="fpPlay">Play</button><button type="button" id="fpPause">Pause</button><button type="button" id="fpStop">Stop</button><button type="button" id="fpNext">Next</button><button type="button" id="fpPip">PiP</button></div>
 <div class="fp-list" id="fpList"></div></div></div>
 <script>
 (function(){
@@ -1847,7 +1847,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
      document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
  }
  document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>
-  `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center"><input type="range" class="fp-item-seek" data-fp-seek="${r.id}" min="0" max="100" value="0" style="width:100%"><span class="fp-item-time" data-fp-time="${r.id}">0:00 / ${r.durationSec?fmt2(r.durationSec):"0:00"}</span><button type="button" data-fp-play="${r.id}">▶ Play</button><button type="button" data-fp-pause="${r.id}">⏸ Pause</button><button type="button" data-fp-stop="${r.id}">⏹ Stop</button></div></div>`).join("");
+  `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center"><input type="range" class="fp-item-seek" data-fp-seek="${r.id}" min="0" max="100" value="0" style="width:100%"><span class="fp-item-time" data-fp-time="${r.id}">0:00 / ${r.durationSec?fmt2(r.durationSec):"0:00"}</span><button type="button" data-fp-play="${r.id}">Play</button><button type="button" data-fp-pause="${r.id}">Pause</button><button type="button" data-fp-stop="${r.id}">Stop</button></div></div>`).join("");
  document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",e=>{
    document.querySelectorAll(".fp-item-controls").forEach(c=>c.style.display="none");
    const c=b.querySelector(".fp-item-controls"); if(c)c.style.display="flex";
@@ -1893,7 +1893,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
    `<h2>${r?r.artist:"Melting Tapezine"}</h2><p>${r?r.genre+" · "+r.venue+" · "+(r.date||"").slice(0,4):""}</p>`+
    `<div id="pTime" style="margin:8px 0"></div><input id="pSeek" type="range" min="0" max="100" value="0" style="width:100%">`+
    `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px">`+
-   ["pPrev:⏮ Prev","pPlay:▶ Play","pPause:⏸ Pause","pStop:⏹ Stop","pNext:Next ⏭"].map(x=>{const [id,label]=x.split(":");return `<button id="${id}" style="font-family:inherit;font-size:16px;padding:7px 14px;border-radius:999px">${label}</button>`}).join("")+`</div>`;
+   ["pPrev:Prev","pPlay:Play","pPause:Pause","pStop:Stop","pNext:Next"].map(x=>{const [id,label]=x.split(":");return `<button id="${id}" style="font-family:inherit;font-size:16px;padding:7px 14px;border-radius:999px">${label}</button>`}).join("")+`</div>`;
   pip.document.getElementById("pPlay").onclick=()=>{if(currentTunes)currentTunes.play();};
   pip.document.getElementById("pPause").onclick=()=>{if(currentTunes)currentTunes.pause();};
   pip.document.getElementById("pStop").onclick=()=>{if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;}};
@@ -1928,7 +1928,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
   }
   addEventListener("resize",diyButtons);
   document.getElementById("fullPlayerBtn").addEventListener("click",()=>setTimeout(diyButtons,50));
-  diyButtons();
+  diyButtons(); setInterval(diyButtons,600);
 })();
 </script>
 </body>
