@@ -529,6 +529,9 @@
   #fullPlayer button{border-radius:999px}
   #fullPlayer .fp-item{border-radius:14px}
   #fullPlayer .fp-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #000;margin-bottom:8px}
+
+  #fullPlayer .fp-item{cursor:pointer;border:2.5px solid #000;padding:12px;background:#fff;color:#000;font-family:var(--marker);font-size:17px}
+  .fp-item-controls button{font-size:15px!important;padding:5px 12px!important}
 </style>
 </head>
 <body>
@@ -1798,9 +1801,16 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
      document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
  }
  document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).map(r=>
-  `<button type="button" class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}</button>`).join("");
- document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",()=>{
-   const r=RECORDS.find(x=>x.id===b.dataset.id); if(r){playTunesRecord(r); paint();}}));
+  `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px"><button type="button" data-fp-play="${r.id}">▶ Play</button><button type="button" data-fp-pause="${r.id}">⏸ Pause</button><button type="button" data-fp-stop="${r.id}">⏹ Stop</button></div></div>`).join("");
+ document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",e=>{
+   document.querySelectorAll(".fp-item-controls").forEach(c=>c.style.display="none");
+   const c=b.querySelector(".fp-item-controls"); if(c)c.style.display="flex";
+   const r=RECORDS.find(x=>x.id===b.dataset.id);
+   if(e.target.closest("[data-fp-pause]")){if(currentTunes)currentTunes.pause();return;}
+   if(e.target.closest("[data-fp-stop]")){if(currentTunes){currentTunes.pause();currentTunes.currentTime=0;}paint();return;}
+   if(e.target.closest("[data-fp-play]")&&r){playTunesRecord(r);paint();return;}
+   if(r){currentTunesId=r.id;paint();}
+ }));
  document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");paint();});
  document.getElementById("fpClose").addEventListener("click",()=>fp.classList.remove("open"));
  document.getElementById("fpPlay").addEventListener("click",()=>{if(currentTunes)currentTunes.play();else{const r=RECORDS.find(x=>x.published);if(r)playTunesRecord(r);}paint();});
