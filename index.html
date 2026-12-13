@@ -1991,7 +1991,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
     document.getElementById("fpChips").innerHTML=[t.genre,t.venue,t.city,t.date].filter(Boolean).map(x=>`<span>${x}</span>`).join("");
     document.querySelectorAll("audio").forEach(x=>{try{x.pause()}catch(e){}});
     if(audio.src.indexOf(t.url)===-1) audio.src=t.url;
-    const go=()=>{ audio.currentTime=t.start; audio.play().catch(()=>{}); };
+    audio.preload="auto"; const go=()=>{ try{audio.currentTime=t.start;}catch(e){} audio.play().catch(()=>setTimeout(()=>audio.play().catch(()=>{}),800)); };
     if(audio.readyState>=1) go(); else audio.addEventListener("loadedmetadata",go,{once:true});
     clearInterval(timer); timer=setInterval(()=>{ if(audio.currentTime>=endAt-0.5) playNext(); },500);
   }
