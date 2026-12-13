@@ -1810,7 +1810,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
    if(a&&a.duration){document.getElementById("fpFill").style.width=(a.currentTime/a.duration*100)+"%";
      document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
  }
- document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).map(r=>
+ document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(r=>
   `<div class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${r.city} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}<div class="fp-item-controls" style="display:none;gap:6px;margin-top:10px"><button type="button" data-fp-play="${r.id}">▶ Play</button><button type="button" data-fp-pause="${r.id}">⏸ Pause</button><button type="button" data-fp-stop="${r.id}">⏹ Stop</button></div></div>`).join("");
  document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",e=>{
    document.querySelectorAll(".fp-item-controls").forEach(c=>c.style.display="none");
