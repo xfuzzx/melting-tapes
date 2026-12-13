@@ -1873,7 +1873,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
  function fmt2(x){x=Math.max(0,Math.floor(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")}
  function curRec(){return RECORDS.find(r=>r.id===currentTunesId)||null}
  function paint(){
-   if(window.__mixNow){const t=window.__mixNow;window.__mixNow=t;window.__mixAudio=audio;document.getElementById("fpArtist").textContent=t.artist;document.getElementById("fpMeta").textContent="📻 Mixtape: "+t.title;const art=document.getElementById("fpArt");if(t.art){art.src=t.art;art.style.display="block";}document.getElementById("fpChips").innerHTML=[t.genre,t.venue,t.city,t.date].filter(Boolean).map(x=>`<span>${x}</span>`).join("");const a=window.__mixAudio;if(a){const dur=Math.max(1,t.end-t.start),pos=Math.max(0,a.currentTime-t.start);document.getElementById("fpFill").style.width=(pos/dur*100)+"%";document.getElementById("fpTime").textContent=fmt2(pos)+" / "+fmt2(dur);}return;}
+   if(window.__mixNow){const t=window.__mixNow;document.getElementById("fpArtist").textContent=t.artist;document.getElementById("fpMeta").textContent="📻 Mixtape: "+t.title;const art=document.getElementById("fpArt");if(t.art){art.src=t.art;art.style.display="block";}document.getElementById("fpChips").innerHTML=[t.genre,t.venue,t.city,t.date].filter(Boolean).map(x=>`<span>${x}</span>`).join("");const a=window.__mixAudio;if(a){const dur=Math.max(1,t.end-t.start),pos=Math.max(0,a.currentTime-t.start);document.getElementById("fpFill").style.width=(pos/dur*100)+"%";document.getElementById("fpTime").textContent=fmt2(pos)+" / "+fmt2(dur);}return;}
    const r=curRec();
    if(r){document.getElementById("fpArtist").textContent=r.artist;
      document.getElementById("fpMeta").textContent=r.title;
@@ -1984,7 +1984,7 @@ document.getElementById("fpPip").addEventListener("click",async()=>{
   function playNext(){ if(!queue.length){ queue=shuffle(tracks()); idx=0; }
     if(idx>=queue.length){ queue=shuffle(tracks()); idx=0; }
     const t=queue[idx++]; endAt=t.end;
-    document.querySelector("#radioNow").textContent="📻 "+t.artist+" — "+t.title+" · "+t.venue+", "+t.city+" ("+t.date+")";
+    window.__mixNow=t;window.__mixAudio=audio;document.querySelector("#radioNow").textContent="📻 "+t.artist+" — "+t.title+" · "+t.venue+", "+t.city+" ("+t.date+")";
     document.getElementById("fpArtist").textContent=t.artist;
     document.getElementById("fpMeta").textContent="📻 Mixtape: "+t.title;
     const art=document.getElementById("fpArt"); if(t.art){art.src=t.art;art.style.display="block";}
