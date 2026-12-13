@@ -462,6 +462,10 @@
     .genre,.source,.citylabel{font-size:19px}
     .searchbox input{font-size:21px}
   }
+
+  .tape{z-index:0!important;pointer-events:none}
+  .strip>*{position:relative;z-index:1}
+  .strip>.tape{position:absolute;z-index:0!important}
 </style>
 </head>
 <body>
