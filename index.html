@@ -517,6 +517,18 @@
   #fullPlayer .fp-item.active{background:#000;color:#fff}
   #fullPlayer .fp-seek{height:34px;border:2.5px solid #000;background:repeating-linear-gradient(90deg,#000 0 3px,#fff 3px 7px);position:relative;cursor:pointer;margin:14px 0}
   #fullPlayer .fp-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,0,0,.75);width:0}
+
+  #fullPlayer{background:rgba(0,0,0,.92);backdrop-filter:blur(8px)}
+  #fullPlayer .fp-card{border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.65),6px 6px 0 rgba(255,255,255,.25)}
+  #fpArt{width:min(420px,88vw);aspect-ratio:1;object-fit:contain;background:#000;border:3px solid #000;border-radius:16px;display:block;margin:14px auto;box-shadow:5px 6px 0 rgba(0,0,0,.35);transform:rotate(-.6deg)}
+  .fp-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+  .fp-chips span{background:#000;color:#fff;border-radius:999px;padding:5px 14px;font-size:16px}
+  #fullPlayer h2{text-align:center}
+  #fpMeta{text-align:center}
+  #fullPlayer .fp-controls{justify-content:center}
+  #fullPlayer button{border-radius:999px}
+  #fullPlayer .fp-item{border-radius:14px}
+  #fullPlayer .fp-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #000;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1757,7 +1769,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
 
 <div id="fullPlayer" role="dialog" aria-label="Full screen music player"><div class="fp-card">
 <button type="button" id="fpClose" style="float:right">✕ Close</button>
-<h2 id="fpArtist">Melting Tapes</h2><div class="fp-meta" id="fpMeta">Pick a tape below — nothing plays until you press play.</div>
+<h2 id="fpArtist">Melting Tapes</h2><img id="fpArt" alt="Artwork"><div class="fp-chips" id="fpChips"></div><div class="fp-meta" id="fpMeta">Pick a tape below — nothing plays until you press play.</div>
 <div class="fp-seek" id="fpSeek"><div class="fp-fill" id="fpFill"></div></div><div id="fpTime">0:00 / 0:00</div>
 <div class="fp-controls"><button type="button" id="fpPrev">⏮ Prev</button><button type="button" id="fpPlay">▶ Play</button><button type="button" id="fpPause">⏸ Pause</button><button type="button" id="fpStop">⏹ Stop</button><button type="button" id="fpNext">Next ⏭</button></div>
 <div class="fp-list" id="fpList"></div></div></div>
@@ -1769,14 +1781,16 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
  function paint(){
    const r=curRec();
    if(r){document.getElementById("fpArtist").textContent=r.artist;
-     document.getElementById("fpMeta").textContent=r.title+" · "+r.date+" · "+r.venue+" · "+r.city+" · Genre: "+r.genre+" · Source: "+(r.source||"");}
+     document.getElementById("fpMeta").textContent=r.title;
+     const art=document.getElementById("fpArt"); art.src=r.artworkUrl||""; art.style.display=r.artworkUrl?"block":"none";
+     document.getElementById("fpChips").innerHTML=[r.genre,r.venue,r.city,(r.date||"").slice(0,4),r.durationSec?fmt2(r.durationSec):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("");}
    document.querySelectorAll(".fp-item").forEach(b=>b.classList.toggle("active",b.dataset.id===currentTunesId));
    const a=currentTunes;
    if(a&&a.duration){document.getElementById("fpFill").style.width=(a.currentTime/a.duration*100)+"%";
      document.getElementById("fpTime").textContent=fmt2(a.currentTime)+" / "+fmt2(a.duration);}
  }
  document.getElementById("fpList").innerHTML=RECORDS.filter(r=>r.published).map(r=>
-  `<button type="button" class="fp-item" data-id="${r.id}"><b>${r.artist}</b><br>${r.title}<br>${r.date} · ${r.city}<br>${r.genre}</button>`).join("");
+  `<button type="button" class="fp-item" data-id="${r.id}">${r.artworkUrl?`<img src="${r.artworkUrl}" alt="">`:""}<b>${r.artist}</b><br>${r.genre}<br>${r.venue} · ${(r.date||"").slice(0,4)}${r.durationSec?" · "+fmt2(r.durationSec):""}</button>`).join("");
  document.querySelectorAll(".fp-item").forEach(b=>b.addEventListener("click",()=>{
    const r=RECORDS.find(x=>x.id===b.dataset.id); if(r){playTunesRecord(r); paint();}}));
  document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");paint();});
