@@ -626,11 +626,14 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   #bassBtn{display:inline-flex;align-items:center;gap:7px}
   [data-vol-mute]{display:inline-flex;align-items:center;justify-content:center;background:#fff!important;color:#000;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35);padding:3px 6px;transform:rotate(-1.5deg);cursor:pointer}
   button,a,input,select,textarea,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  input[type="range"][data-vol]{-webkit-appearance:none;appearance:none;height:26px;background:transparent;touch-action:pan-y;cursor:pointer}
-  input[type="range"][data-vol]::-webkit-slider-runnable-track{height:8px;background:#fff;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
-  input[type="range"][data-vol]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4);transform:rotate(-4deg)}
-  input[type="range"][data-vol]::-moz-range-track{height:8px;background:#fff;border:2px solid #000}
-  input[type="range"][data-vol]::-moz-range-thumb{width:18px;height:18px;border-radius:0;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  input[type="range"][data-vol],#eqBox input[type="range"]{-webkit-appearance:none;appearance:none;height:26px;background:transparent;touch-action:pan-y;cursor:pointer;flex:1;min-width:90px}
+  input[type="range"][data-vol]::-webkit-slider-runnable-track,#eqBox input[type="range"]::-webkit-slider-runnable-track{height:8px;background:#fff;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  input[type="range"][data-vol]::-webkit-slider-thumb,#eqBox input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4);transform:rotate(-4deg)}
+  input[type="range"][data-vol]::-moz-range-track,#eqBox input[type="range"]::-moz-range-track{height:8px;background:#fff;border:2px solid #000}
+  input[type="range"][data-vol]::-moz-range-thumb,#eqBox input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:0;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .eq-row{display:flex;align-items:center;gap:8px;font-size:13px}
+  .eq-row span{width:44px;text-align:right}
+  .eq-row b{width:44px;font-weight:normal}
 }
 </style></head>
 <body>
@@ -1827,6 +1830,23 @@ function googleTranslateElementInit(){
   <a href="qr.html">📷 QR poster</a>
   <button type="button" id="bassBtn"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg><span>Bass boost: off</span></button>
   <button type="button" id="crossBtn">🎚 Crossfade: off</button>
+  <div id="eqBox" class="hand" style="border:2px solid #000;background:#fff;padding:8px 10px;margin:6px 0;transform:rotate(-.4deg)">
+    <div style="font-size:15px;margin-bottom:4px">EQ + Compressor</div>
+    <div class="eq-row"><span>60</span><input type="range" data-eq-band="0" min="-12" max="12" step="1" value="0" aria-label="EQ 60 Hz"><b data-eq-label="0">0dB</b></div>
+    <div class="eq-row"><span>230</span><input type="range" data-eq-band="1" min="-12" max="12" step="1" value="0" aria-label="EQ 230 Hz"><b data-eq-label="1">0dB</b></div>
+    <div class="eq-row"><span>910</span><input type="range" data-eq-band="2" min="-12" max="12" step="1" value="0" aria-label="EQ 910 Hz"><b data-eq-label="2">0dB</b></div>
+    <div class="eq-row"><span>3.6k</span><input type="range" data-eq-band="3" min="-12" max="12" step="1" value="0" aria-label="EQ 3.6 kHz"><b data-eq-label="3">0dB</b></div>
+    <div class="eq-row"><span>12k</span><input type="range" data-eq-band="4" min="-12" max="12" step="1" value="0" aria-label="EQ 12 kHz"><b data-eq-label="4">0dB</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
+      <button type="button" data-eq-preset="flat">Flat</button>
+      <button type="button" data-eq-preset="bass">Bass+</button>
+      <button type="button" data-eq-preset="bright">Bright</button>
+      <button type="button" data-eq-preset="vocal">Vocal</button>
+      <button type="button" data-eq-preset="tape">Old tape</button>
+    </div>
+    <button type="button" id="compBtn" aria-pressed="false">Compressor: off</button>
+    <div class="eq-row"><span>Squash</span><input type="range" id="compAmt" min="0" max="100" step="1" value="50" aria-label="Compressor amount"><b id="compAmtLabel">50%</b></div>
+  </div>
   <button type="button" id="shareMoment">🔗 Share this moment</button>
   <button type="button" id="embedBtn">&lt;/&gt; Copy embed player</button>
   <button type="button" id="voteBtn">🗳 Vote community uploads</button>
@@ -1904,9 +1924,10 @@ document.querySelector("#randomTape").addEventListener("click",()=>{
   playTunesRecord(list[Math.floor(Math.random()*list.length)]);
 });
 document.querySelector("#speedSel").addEventListener("change",e=>{
-  const v=+e.target.value;
+  const v=+e.target.value; window.__mtSpeed=v;
   document.querySelectorAll("audio[data-audio-id]").forEach(a=>a.playbackRate=v);
   Object.values(audioNodes).forEach(a=>a.playbackRate=v);
+  if(window.__mixAudio)window.__mixAudio.playbackRate=v;
 });
 document.addEventListener("keydown",e=>{
   if(/input|textarea|select/i.test(e.target.tagName)) return;
@@ -2224,7 +2245,19 @@ document.querySelector("#mixInfo").addEventListener("click",()=>{const t=documen
    Chrome and other mobile browsers. 100% = full, up to 150% boost.
    Falls back to audio.volume where Web Audio is unavailable. */
 var AC=window.AudioContext||window.webkitAudioContext;
-var actx=null, gains=new WeakMap(), nodes=new WeakMap(), failed=new WeakSet(), bassOn=false;
+var actx=null, gains=new WeakMap(), nodes=new WeakMap(), failed=new WeakSet(), bassOn=false, allNodes=new Set();
+var EQ_FREQS=[60,230,910,3600,12000];
+var eqState={gains:[0,0,0,0,0],comp:false,amount:50};
+try{var savedEq=JSON.parse(localStorage.getItem("mtEQ")||"null");if(savedEq&&Array.isArray(savedEq.gains))eqState=savedEq;}catch(e){}
+function saveEq(){try{localStorage.setItem("mtEQ",JSON.stringify(eqState));}catch(e){}}
+function applyComp(n){
+  if(!n||!n.comp) return;
+  var amt=eqState.amount;
+  n.comp.threshold.value=eqState.comp?(-12-amt*0.24):0;
+  n.comp.ratio.value=eqState.comp?(2+amt/25):1;
+  n.comp.knee.value=18; n.comp.attack.value=0.003; n.comp.release.value=0.25;
+  if(n.makeup) n.makeup.gain.value=eqState.comp?(1+amt/200):1;
+}
 function ensureCtx(){
   if(!AC) return null;
   if(!actx){ try{ actx=new AC(); }catch(e){ return null; } }
@@ -2239,9 +2272,21 @@ function route(a){
   try{
     var src=ctx.createMediaElementSource(a);
     var bass=ctx.createBiquadFilter(); bass.type="lowshelf"; bass.frequency.value=180; bass.gain.value=bassOn?12:0;
+    var eq=EQ_FREQS.map(function(f,i){
+      var b=ctx.createBiquadFilter();
+      b.type=i===0?"lowshelf":(i===EQ_FREQS.length-1?"highshelf":"peaking");
+      b.frequency.value=f; b.Q.value=1; b.gain.value=eqState.gains[i]||0;
+      return b;
+    });
+    var comp=ctx.createDynamicsCompressor();
+    var makeup=ctx.createGain();
     var g=ctx.createGain();
-    src.connect(bass); bass.connect(g); g.connect(ctx.destination);
-    gains.set(a,g); nodes.set(a,{src:src,bass:bass,gain:g});
+    var chain=[src,bass].concat(eq,[comp,makeup,g]);
+    for(var ci=0;ci<chain.length-1;ci++) chain[ci].connect(chain[ci+1]);
+    g.connect(ctx.destination);
+    gains.set(a,g);
+    var node={src:src,bass:bass,eq:eq,comp:comp,makeup:makeup,gain:g};
+    nodes.set(a,node); allNodes.add(node); applyComp(node);
     return g;
   }catch(e){ failed.add(a); return null; }
 }
@@ -2259,11 +2304,25 @@ window.__mtSetVol=function(a,factor){
     try{ a.volume=Math.min(1,Math.max(0,level)); }catch(e){}
   }
 };
+function routeAll(){
+  document.querySelectorAll("audio[data-audio-id]").forEach(function(a){route(a);});
+  if(window.__mixAudio) route(window.__mixAudio);
+}
 window.__mtSetBass=function(on){
-  bassOn=!!on; ensureCtx();
-  document.querySelectorAll("audio[data-audio-id]").forEach(function(a){route(a);var n=nodes.get(a);if(n)n.bass.gain.value=bassOn?12:0;});
-  if(window.__mixAudio){route(window.__mixAudio);var m=nodes.get(window.__mixAudio);if(m)m.bass.gain.value=bassOn?12:0;}
+  bassOn=!!on; ensureCtx(); routeAll();
+  allNodes.forEach(function(n){n.bass.gain.value=bassOn?12:0;});
 };
+window.__mtSetEQ=function(band,db){
+  eqState.gains[band]=Math.min(12,Math.max(-12,db)); saveEq(); ensureCtx(); routeAll();
+  allNodes.forEach(function(n){if(n.eq&&n.eq[band])n.eq[band].gain.setTargetAtTime(eqState.gains[band],actx.currentTime,0.03);});
+};
+window.__mtSetComp=function(on,amount){
+  if(on!=null) eqState.comp=!!on;
+  if(amount!=null) eqState.amount=Math.min(100,Math.max(0,amount));
+  saveEq(); ensureCtx(); routeAll();
+  allNodes.forEach(applyComp);
+};
+window.__mtEQState=function(){return JSON.parse(JSON.stringify(eqState));};
 window.__mtVolumeEngine={route:route,ensureCtx:ensureCtx,gains:gains,nodes:nodes};
 if(window.__mtVolume==null)window.__mtVolume=1;
 window.__mtVolume=Math.min(1.5,Math.max(0,window.__mtVolume));
@@ -2277,11 +2336,34 @@ function apply(){
 }
 window.__mtApplyVolume=apply;
 document.addEventListener("play",function(e){
-  if(e.target && e.target.tagName==="AUDIO"){ ensureCtx(); if(!e.target.dataset.mtFading) window.__mtSetVol(e.target,1); }
+  if(e.target && e.target.tagName==="AUDIO"){ ensureCtx(); if(window.__mtSpeed)e.target.playbackRate=window.__mtSpeed; if(!e.target.dataset.mtFading) window.__mtSetVol(e.target,1); }
 },true);
 document.addEventListener("pointerdown",function(){ensureCtx();},{passive:true});
 document.addEventListener("input",function(e){if(e.target.matches("[data-vol]")){ensureCtx();window.__mtVolume=Math.min(1.5,Math.max(0,e.target.value/100));if(window.__mtVolume>0)prev=window.__mtVolume;apply();}});
 document.addEventListener("click",function(e){if(e.target.closest("[data-vol-mute]")){ensureCtx();if(window.__mtVolume>0){prev=window.__mtVolume;window.__mtVolume=0;}else window.__mtVolume=prev||1;apply();}});
+/* EQ / compressor UI */
+var EQ_PRESETS={flat:[0,0,0,0,0],bass:[8,5,0,-1,0],bright:[-2,0,2,5,7],vocal:[-3,0,5,4,0],tape:[4,2,-2,-5,-8]};
+function paintEq(){
+  document.querySelectorAll("[data-eq-band]").forEach(function(r){r.value=eqState.gains[+r.dataset.eqBand]||0;});
+  document.querySelectorAll("[data-eq-label]").forEach(function(el){var v=eqState.gains[+el.dataset.eqLabel]||0;el.textContent=(v>0?"+":"")+v+"dB";});
+  var cb=document.getElementById("compBtn");
+  if(cb){cb.textContent="Compressor: "+(eqState.comp?"on":"off");cb.setAttribute("aria-pressed",String(!!eqState.comp));}
+  var ca=document.getElementById("compAmt"); if(ca)ca.value=eqState.amount;
+  var cl=document.getElementById("compAmtLabel"); if(cl)cl.textContent=eqState.amount+"%";
+}
+document.addEventListener("input",function(e){
+  if(e.target.matches("[data-eq-band]")){window.__mtSetEQ(+e.target.dataset.eqBand,+e.target.value);paintEq();}
+  if(e.target.id==="compAmt"){window.__mtSetComp(null,+e.target.value);paintEq();}
+});
+document.addEventListener("click",function(e){
+  var preset=e.target.closest("[data-eq-preset]");
+  if(preset&&EQ_PRESETS[preset.dataset.eqPreset]){
+    EQ_PRESETS[preset.dataset.eqPreset].forEach(function(db,i){window.__mtSetEQ(i,db);});
+    paintEq(); return;
+  }
+  if(e.target.closest("#compBtn")){window.__mtSetComp(!eqState.comp,null);paintEq();}
+});
+paintEq();
 apply();})();</script><script>
 /* Lock-screen / background controls (Media Session), where supported. */
 (function(){
