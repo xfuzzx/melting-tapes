@@ -313,7 +313,8 @@
   /* Longhand animation (not shorthand+var) for iOS Safari; no hover-pause
      (touch hover sticks and froze it) and no reduced-motion kill switch:
      Fuzz explicitly asked for this scroll. */
-  #tunesNow.scrolling{animation-name:tunesMarqueeRight;animation-duration:var(--tunes-scroll-duration,12s);animation-timing-function:linear;animation-iteration-count:infinite}
+  /* Transform is driven frame-by-frame by the marquee driver script at
+     the end of body (CSS animation proved unreliable here). */
   @keyframes tunesMarqueeRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
   /* Mini player mode options, same as full player: Mixtape / Full live recording */
   .tunes-controls button.tunes-mode{font-size:14px;padding:6px 10px;white-space:nowrap}
@@ -970,14 +971,9 @@ function measureTunesNow(el){
     const duration=Math.max(6,copyWidth/45).toFixed(2)+"s";
     if(el.style.getPropertyValue("--tunes-scroll-duration")!==duration)
       el.style.setProperty("--tunes-scroll-duration",duration);
-    el.style.animationName="tunesMarqueeRight";
-    el.style.animationDuration=duration;
-    el.style.animationTimingFunction="linear";
-    el.style.animationIterationCount="infinite";
     if(!el.classList.contains("scrolling")) el.classList.add("scrolling");
-  }else{
-    el.style.animationName="";
-    if(el.classList.contains("scrolling")) el.classList.remove("scrolling");
+  }else if(el.classList.contains("scrolling")){
+    el.classList.remove("scrolling");
   }
 }
 function setTunesNow(label){
@@ -2185,5 +2181,37 @@ document.querySelectorAll("[data-vol-mute]").forEach(function(b){if(innerWidth<=
 try{localStorage.setItem("mtVolume",String(window.__mtVolume));}catch(e){}}
 document.addEventListener("input",function(e){if(e.target.matches("[data-vol]")){window.__mtVolume=e.target.value/100;if(window.__mtVolume>0)prev=window.__mtVolume;apply();}});
 document.addEventListener("click",function(e){if(e.target.closest("[data-vol-mute]")){if(window.__mtVolume>0){prev=window.__mtVolume;window.__mtVolume=0;}else window.__mtVolume=prev||1;apply();}});
-apply();})();</script></body>
+apply();})();</script><script>
+/* Mini-player title marquee driver: moves #tunesNow to the right,
+   frame by frame, seamless loop over two identical copies.
+   Independent of CSS animation / hover / reduced-motion settings. */
+(function(){
+  var el=document.getElementById("tunesNow"); if(!el) return;
+  var SPEED=45, lastLabel=null;
+  function esc2(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(document.hidden) return;
+    var box=el.parentElement;
+    if(!box || !box.clientWidth) return;
+    var label=el.dataset.label||"";
+    if(!label) return;
+    if(lastLabel!==label || !el.querySelector(".tunes-now-copy")){
+      if(lastLabel!==label){
+        el.innerHTML='<span class="tunes-now-copy">'+esc2(label)+'</span><span class="tunes-now-copy" aria-hidden="true">'+esc2(label)+'</span>';
+        lastLabel=label;
+      }
+    }
+    var copy=el.querySelector(".tunes-now-copy");
+    if(!copy) return;
+    var copyW=copy.getBoundingClientRect().width||copy.scrollWidth;
+    if(!copyW) return;
+    if(copyW<=box.clientWidth && label.length<=18){ el.style.transform=""; return; }
+    var offset=-copyW+((t/1000*SPEED)%copyW);
+    el.style.transform="translateX("+offset.toFixed(1)+"px)";
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
 </html>
