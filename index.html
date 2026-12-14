@@ -1024,7 +1024,9 @@ function liveSongAt(r,time){
   return cur;
 }
 function liveMiniLabel(r,time){
-  return miniLabel(r.artist,liveSongAt(r,time||0),r.venue,r.city,yearOf(r.date));
+  /* Full live recording: no song title. Band — Venue — City — Year.
+     Song title is only shown in Mixtape mode. */
+  return miniLabel(r.artist,"",r.venue,r.city,yearOf(r.date));
 }
 window.__miniLabel=miniLabel;
 window.__yearOf=yearOf;
