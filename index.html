@@ -306,8 +306,18 @@
   .tunes-split button{flex:1;border:none}
   .tunes-split button:first-child{border-right:2px solid #fff}
   .tunes-now{width:150px;overflow:hidden;white-space:nowrap;border:2px solid #fff;background:#000;padding:3px 0}
-  .tunes-now span{display:block;padding:0 6px;overflow:hidden;text-overflow:ellipsis;font-family:var(--marker);font-size:14px;text-transform:uppercase;color:#fff}
-  @keyframes tunesScroll{to{transform:translateX(-100%)}}
+  /* Mini player only: current title auto-scrolls to the right (marquee),
+     seamless loop, only when it is too long to fit. */
+  #tunesNow{display:inline-flex;white-space:nowrap;overflow:visible;text-overflow:clip;font-family:var(--marker);font-size:14px;text-transform:uppercase;color:#fff;will-change:transform}
+  #tunesNow .tunes-now-copy{padding:0 22px 0 6px;white-space:nowrap}
+  #tunesNow.scrolling{animation:tunesMarqueeRight var(--tunes-scroll-duration,12s) linear infinite}
+  .tunes-now:hover #tunesNow.scrolling{animation-play-state:paused}
+  @keyframes tunesMarqueeRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  @media (prefers-reduced-motion: reduce){#tunesNow.scrolling{animation:none}}
+  /* Mini player mode options, same as full player: Mixtape / Full live recording */
+  .tunes-controls button.tunes-mode{font-size:14px;padding:6px 10px;white-space:nowrap}
+  .tunes-controls button.tunes-mode.active{background:#fff;color:#000}
+  @media (min-width:900px){.tunes-controls button.tunes-mode{font-size:16px}}
   /* social icons bottom-left handmade */
   .social-dock{position:fixed;left:10px;bottom:10px;z-index:60;display:flex;gap:8px}
   .social-dock a,.social-dock button{width:42px;height:42px;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:6px;box-sizing:border-box}
@@ -641,7 +651,7 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Jack-in - Tape it loud! xx"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute">🔊</button><input type="range" data-vol min="0" max="100" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute">🔊</button><input type="range" data-vol min="0" max="100" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" class="tunes-mode" id="miniModeLive">Full live recording</button><button type="button" class="tunes-mode" id="miniModeMix">Mixtape</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine — Interviews · Reviews · Scene Reports posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -946,6 +956,42 @@ function hand(text){
 function handEl(text, cls){
   return `<span class="hand ${cls || ""}">${hand(text)}</span>`;
 }
+/* Mini-player now-playing title: seamless marquee to the right.
+   Two identical copies; animating -50% -> 0 moves the text rightwards
+   and loops without a jump. Only scrolls when the title overflows. */
+function measureTunesNow(el){
+  const copy=el && el.querySelector(".tunes-now-copy");
+  const box=el && el.parentElement;
+  if(!copy || !box || !box.clientWidth) return;
+  const shouldScroll=copy.scrollWidth>box.clientWidth;
+  if(shouldScroll){
+    const duration=Math.max(6,copy.scrollWidth/45).toFixed(2)+"s";
+    if(el.style.getPropertyValue("--tunes-scroll-duration")!==duration)
+      el.style.setProperty("--tunes-scroll-duration",duration);
+    if(!el.classList.contains("scrolling")) el.classList.add("scrolling");
+  }else if(el.classList.contains("scrolling")){
+    el.classList.remove("scrolling");
+  }
+}
+function setTunesNow(label){
+  const el=$("#tunesNow"); if(!el) return;
+  label=String(label||"").replace(/\s+•\s*$/,"").trim();
+  if(el.dataset.label!==label || !el.querySelector(".tunes-now-copy")){
+    el.dataset.label=label;
+    el.classList.remove("scrolling");
+    el.innerHTML=`<span class="tunes-now-copy">${esc(label)}</span><span class="tunes-now-copy" aria-hidden="true">${esc(label)}</span>`;
+  }
+  requestAnimationFrame(()=>measureTunesNow(el));
+}
+window.__setTunesNow=setTunesNow;
+function paintMiniMode(){
+  const mix=!!window.__mixNow;
+  const liveBtn=$("#miniModeLive"), mixBtn=$("#miniModeMix");
+  if(liveBtn){liveBtn.classList.toggle("active",!mix);liveBtn.setAttribute("aria-pressed",String(!mix));}
+  if(mixBtn){mixBtn.classList.toggle("active",mix);mixBtn.setAttribute("aria-pressed",String(mix));}
+}
+window.__paintMiniMode=paintMiniMode;
+addEventListener("resize",()=>{const el=$("#tunesNow"); if(el) requestAnimationFrame(()=>measureTunesNow(el));});
 /* Shrink-to-fit: keep every title/highlight on ONE line at any width.
    v7 root-cause fix: every .fit element is also .glitch, and
    .glitch{display:inline-block} makes it SHRINK-TO-FIT -- its clientWidth
@@ -1386,7 +1432,7 @@ document.addEventListener("click",e=>{
   if(!a) return;
   const rec=RECORDS.find(r=>r.id===b.dataset.playBtn);
   if(rec){ currentTunes=a; currentTunesId=rec.id;
-    $("#tunesNow").textContent="Live: "+rec.artist+" — "+rec.title+"   •   ";
+    setTunesNow("Live: "+rec.artist+" — "+rec.title);
     $("#tunesControls").classList.add("open"); }
   if(a.paused){ Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();}); a.volume=1; a.play().catch(()=>{}); } else a.pause();
   syncPlayer(a);
@@ -1466,7 +1512,7 @@ function playTunesRecord(r){ if(window.__mixAudio)window.__mixAudio.pause(); win
   if (!a.isConnected) $("#audioVault").appendChild(a);
   Object.values(audioNodes).forEach(x=>{ if(x!==a && !x.paused){ const v=x.volume,t0=performance.now(); const fade=now=>{const t=now-t0;x.volume=Math.max(0,v*(1-t/500));if(t<500)requestAnimationFrame(fade);else{x.pause();x.volume=window.__mtVolume==null?1:window.__mtVolume;}};requestAnimationFrame(fade); } });
   currentTunes=a; currentTunesId=r.id;
-  $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
+  setTunesNow("Live: " + r.artist + " — " + r.title);
   $("#tunesControls").classList.add("open");
   a.volume=0; a.play().catch(()=>{});
   const ft0=performance.now(),target=window.__mtVolume==null?1:window.__mtVolume; const fin=now=>{a.volume=Math.min(target,target*(now-ft0)/500);if(now-ft0<500)requestAnimationFrame(fin);};requestAnimationFrame(fin);
@@ -1478,6 +1524,41 @@ function stepTunes(dir){
   i = i<0 ? 0 : (i+dir+pool.length)%pool.length;
   playTunesRecord(pool[i]);
 }
+/* Mini player Mixtape / Full live recording, same modes as the full player.
+   Tapping the mode already playing does nothing (no skip / restart). */
+$("#miniModeMix").addEventListener("click",()=>{
+  const mixBox=document.querySelector("#mixBox"), fpList=document.querySelector("#fpList");
+  if(mixBox)mixBox.style.display="block";
+  if(fpList)fpList.style.display="none";
+  if(!(window.__mixNow&&window.__mixAudio&&!window.__mixAudio.paused)){
+    if(window.__playMix)window.__playMix();
+  }
+  paintMiniMode();
+});
+$("#miniModeLive").addEventListener("click",()=>{
+  const wasMix=!!window.__mixNow;
+  if(window.__mixAudio)window.__mixAudio.pause();
+  window.__mixNow=null;
+  const mixBox=document.querySelector("#mixBox"), fpList=document.querySelector("#fpList");
+  if(mixBox)mixBox.style.display="none";
+  if(fpList)fpList.style.display="";
+  if(wasMix || !currentTunes || currentTunes.paused){
+    if(currentTunes && currentTunesId){
+      const r=RECORDS.find(x=>x.id===currentTunesId);
+      if(r && wasMix){ playTunesRecord(r); }
+      else if(wasMix && !r){
+        const pool=RECORDS.filter(x=>x.published&&(x.playbackUrl||x.audioUrl));
+        if(pool.length)playTunesRecord(pool[Math.floor(Math.random()*pool.length)]);
+      }
+      else if(currentTunes.paused){ currentTunes.play().catch(()=>{}); }
+    }else{
+      const pool=RECORDS.filter(r=>r.published&&(r.playbackUrl||r.audioUrl));
+      if(pool.length)playTunesRecord(pool[Math.floor(Math.random()*pool.length)]);
+    }
+  }
+  paintMiniMode();
+});
+paintMiniMode();
 $("#tunesNext").addEventListener("click",()=>{if(window.__mixNow){window.__nextMix&&window.__nextMix();return;}stepTunes(1);}); $("#tunesPrev").addEventListener("click",()=>{if(window.__mixNow){window.__nextMix&&window.__nextMix();return;}stepTunes(-1);});
 $("#sharePage").addEventListener("click", async () => {
   const data={title:"Melting Tapezine",text:"Raw full concerts — Melting Tapezine",url:location.href};
@@ -1498,7 +1579,7 @@ document.addEventListener("click", e => {
       if (!a){ a=document.createElement("audio"); a.preload="none"; a.crossOrigin="anonymous"; a.dataset.audioId=r.id; a.src=r.playbackUrl||r.audioUrl; audioNodes[r.id]=a; }
       if (!a.isConnected) $("#audioVault").appendChild(a);
       currentTunes=a; currentTunesId=r.id;
-      $("#tunesNow").textContent = "Live: " + r.artist + " — " + r.title + "   •   ";
+      setTunesNow("Live: " + r.artist + " — " + r.title);
     }
     $("#tunesControls").classList.add("open");
     return;
@@ -1868,14 +1949,14 @@ OneSignalDeferred.push(async OneSignal=>{
 function fmt(x){x=Math.max(0,Math.floor(x||0));var h=Math.floor(x/3600),m=Math.floor(x%3600/60),sec=x%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0")}
 function cur(){return (typeof currentTunes!=="undefined"&&currentTunes)?currentTunes:null}
 window.__mtClock=(function(){var fns=new Set(),timer=null;function tick(){fns.forEach(function(fn){try{fn()}catch(e){}})}return{add:function(fn){fns.add(fn);if(!timer)timer=setInterval(tick,400);return function(){fns.delete(fn);if(!fns.size&&timer){clearInterval(timer);timer=null;}}},count:function(){return timer?1:0}}})();
-window.__mtClock.add(function(){var t=window.__mixNow,ma=window.__mixAudio,now=document.getElementById("tunesNow");
+window.__mtClock.add(function(){var t=window.__mixNow,ma=window.__mixAudio,now=document.getElementById("tunesNow");if(window.__paintMiniMode)window.__paintMiniMode();
 if(t&&ma){var dur=Math.max(1,(t.end||0)-(t.start||0)),pos=Math.min(dur,Math.max(0,ma.currentTime-(t.start||0)));
 window.__nowPlaying={mode:"mixtape",artist:t.artist||"",title:t.title||"",art:t.art||"",position:pos,duration:dur,paused:ma.paused,volume:ma.volume};
-var label="Mixtape: "+(t.artist||"")+" \u2014 "+(t.title||"");if(now&&now.textContent!==label)now.textContent=label;
+var label="Mixtape: "+(t.artist||"")+" \u2014 "+(t.title||"");if(now&&window.__setTunesNow)window.__setTunesNow(label);
 fill.style.width=(pos/dur*100)+"%";time.textContent=fmt(pos)+" / "+fmt(dur);return;}
 var a=cur(),r=RECORDS.find(function(x){return x.id===currentTunesId});
 if(r){window.__nowPlaying={mode:"live",id:r.id,artist:r.artist||"",title:r.title||"",art:r.artworkUrl||"",position:a?a.currentTime:0,duration:a&&a.duration?a.duration:(r.durationSec||0),paused:a?a.paused:true,volume:a?a.volume:1};
-var label2="Live: "+r.artist+" \u2014 "+r.title;if(now&&now.textContent!==label2)now.textContent=label2;}
+var label2="Live: "+r.artist+" \u2014 "+r.title;if(now&&window.__setTunesNow)window.__setTunesNow(label2);}
 if(a&&a.duration){fill.style.width=(a.currentTime/a.duration*100)+"%";time.textContent=fmt(a.currentTime)+" / "+fmt(a.duration);}
 else if(r&&r.durationSec){fill.style.width="0%";time.textContent=fmt(0)+" / "+fmt(r.durationSec);}});
 seek.addEventListener("click",function(e){e.stopPropagation();var r=seek.querySelector(".tunes-wave").getBoundingClientRect();var f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(window.__mixNow&&window.__mixAudio){var t=window.__mixNow,d=Math.max(1,t.end-t.start);window.__mixAudio.currentTime=t.start+f*d;fill.style.width=(f*100)+"%";time.textContent=fmt(f*d)+" / "+fmt(d);return;}var a=cur();if(!a||!a.duration)return;a.currentTime=f*a.duration;fill.style.width=(f*100)+"%";time.textContent=fmt(a.currentTime)+" / "+fmt(a.duration)});})();
@@ -1932,7 +2013,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
      if(!a.isConnected)$("#audioVault").appendChild(a);
      Object.values(audioNodes).forEach(x=>{if(x!==a&&!x.paused)x.pause();});
      currentTunes=a;currentTunesId=r.id;
-     $("#tunesNow").textContent="Live: "+r.artist+" — "+r.title+"   •   ";
+     setTunesNow("Live: "+r.artist+" — "+r.title);
      paint();}
  }));
  document.getElementById("fullPlayerBtn").addEventListener("click",()=>{fp.classList.add("open");fp.scrollTop=0;paint();});
