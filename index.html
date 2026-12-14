@@ -1008,6 +1008,9 @@ function paintMiniMode(){
   const liveBtn=$("#miniModeLive"), mixBtn=$("#miniModeMix");
   if(liveBtn){liveBtn.classList.toggle("active",!mix);liveBtn.setAttribute("aria-pressed",String(!mix));}
   if(mixBtn){mixBtn.classList.toggle("active",mix);mixBtn.setAttribute("aria-pressed",String(mix));}
+  const fpLive=$("#modeLive"), fpMix=$("#modeMix");
+  if(fpLive){fpLive.classList.toggle("active",!mix);fpLive.setAttribute("aria-pressed",String(!mix));}
+  if(fpMix){fpMix.classList.toggle("active",mix);fpMix.setAttribute("aria-pressed",String(mix));}
 }
 window.__paintMiniMode=paintMiniMode;
 /* Mini-player label: Band + Song + Venue + City + Year.
@@ -1911,6 +1914,7 @@ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone) docum
 <script>
 
 document.addEventListener("click",e=>{
+  if(e.target.isConnected===false) return;
   if(!e.target.closest("#featuresPanel,#featuresBtn")) document.querySelector("#featuresPanel").classList.remove("open");
   if(!e.target.closest("#newsletterPanel,#newsletterBanner")) document.querySelector("#newsletterPanel").classList.remove("open");
   if(!e.target.closest("#langBanner")) document.querySelector("#langBanner").classList.remove("open");
@@ -1945,6 +1949,7 @@ document.addEventListener("keydown",e=>{
 /* 70 EQ bass boost */
 let bassOn=false;
 document.querySelector("#bassBtn").addEventListener("click",e=>{
+  e.stopPropagation();
   bassOn=!bassOn;
   const icon=window.__mtHandVolIcon?window.__mtHandVolIcon(false):"";
   e.currentTarget.innerHTML=icon+"<span>Bass boost: "+(bassOn?"on":"off")+"</span>";
@@ -2364,7 +2369,22 @@ document.addEventListener("click",function(e){
   if(e.target.closest("#compBtn")){window.__mtSetComp(!eqState.comp,null);paintEq();}
 });
 paintEq();
-apply();})();</script><script>
+apply();})();</script><style>
+/* Global fixes v85: desktop + mobile, Safari/Chrome/Firefox/Brave */
+.fp-hand-icon{width:20px;height:20px;vertical-align:-4px;flex:0 0 auto}
+[data-vol-mute]{display:inline-flex;align-items:center;justify-content:center;background:#fff!important;color:#000;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35);padding:3px 6px;transform:rotate(-1.5deg);cursor:pointer}
+#bassBtn,#featuresBtn{display:inline-flex;align-items:center;gap:7px}
+#bassBtn .fp-hand-icon,#featuresBtn .fp-hand-icon{width:20px;height:20px}
+input[type="range"][data-vol],#eqBox input[type="range"]{-webkit-appearance:none;appearance:none;height:26px;background:transparent;touch-action:pan-y;cursor:pointer}
+input[type="range"][data-vol]::-webkit-slider-runnable-track,#eqBox input[type="range"]::-webkit-slider-runnable-track{height:8px;background:#fff;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+input[type="range"][data-vol]::-webkit-slider-thumb,#eqBox input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;background:#fff;border:2.5px solid #000;border-radius:0;box-shadow:2px 2px 0 rgba(0,0,0,.4);transform:rotate(-4deg)}
+input[type="range"][data-vol]::-moz-range-track,#eqBox input[type="range"]::-moz-range-track{height:8px;background:#fff;border:2px solid #000}
+input[type="range"][data-vol]::-moz-range-thumb,#eqBox input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:0;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+body:has(#fullPlayer.open) #installApp,body:has(#fullPlayer.open) #notifyBtn,body:has(#fullPlayer.open) #onlineNow,body:has(#fullPlayer.open) #refreshBtn,body:has(#fullPlayer.open) #downBtn,body:has(#fullPlayer.open) #topBtn{opacity:0!important;pointer-events:none!important}
+#modeLive.active,#modeMix.active{background:#000!important;color:#fff!important}
+#modeLive.active .fp-hand-icon,#modeMix.active .fp-hand-icon{filter:invert(1)}
+</style>
+<script>
 /* Lock-screen / background controls (Media Session), where supported. */
 (function(){
   if(!("mediaSession" in navigator)) return;
