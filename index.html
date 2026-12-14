@@ -621,6 +621,10 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   #fullPlayer .fp-hand-icon{width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:.35em;overflow:visible;filter:url(#roughen)}
   #fullPlayer .fp-hand-icon.after{margin-right:0;margin-left:.35em}
   #fullPlayer [data-vol-mute] .fp-hand-icon{margin-right:0}
+  [data-vol-mute] .fp-hand-icon,#bassBtn .fp-hand-icon,#featuresBtn .fp-hand-icon{width:20px;height:20px;vertical-align:-4px}
+  #featuresBtn{display:inline-flex;align-items:center;gap:7px}
+  #bassBtn{display:inline-flex;align-items:center;gap:7px}
+  [data-vol-mute]{display:inline-flex;align-items:center;justify-content:center}
 }
 </style></head>
 <body>
@@ -653,7 +657,7 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Jack-in - Tape it loud! xx"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute">🔊</button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" class="tunes-mode" id="miniModeLive">Full live recording</button><button type="button" class="tunes-mode" id="miniModeMix">Mixtape</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" class="tunes-mode" id="miniModeLive">Full live recording</button><button type="button" class="tunes-mode" id="miniModeMix">Mixtape</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine — Interviews · Reviews · Scene Reports posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -1802,14 +1806,14 @@ function googleTranslateElementInit(){
   }, "google_translate_element");
 }
 </script>
-<button id="featuresBtn" type="button" aria-expanded="false">⚙ Extra features</button>
+<button id="featuresBtn" type="button" aria-expanded="false"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.0 10.6 L18.7 13.7 L20.3 18.3 L15.5 17.9 L13.4 22.2 L10.2 18.9 L6.1 19.9 L5.7 15.7 L2.3 13.4 L5.0 10.2 L4.1 6.1 L8.5 6.1 L10.6 1.9 L13.9 4.6 L18.0 4.1 L18.1 8.4 Z" fill="#000" stroke="#000" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.1 9.4 C10.6 8.2 13.9 8.4 14.9 10 C15.8 11.7 14.7 14.6 12.6 15.2 C10.4 15.8 8.3 13.9 8.6 11.6 C8.7 10.7 8.8 10 9.1 9.4 Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Extra features</span></button>
 <div id="featuresPanel">
   <button type="button" data-comment-btn="guestbook">💬 Guestbook · <span data-comment-count="guestbook">—</span></button><div id="mergedGuestbookComments"></div>
   <button type="button" id="randomTape">🎲 Random tape</button>
    <a href="https://dopamine-tunes-party.ai.studio/" target="_blank" rel="noopener">🎧 Listening party with a friend</a>
   <label class="hand">Speed <select id="speedSel"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
   <a href="qr.html">📷 QR poster</a>
-  <button type="button" id="bassBtn">🔊 Bass boost: off</button>
+  <button type="button" id="bassBtn"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg><span>Bass boost: off</span></button>
   <button type="button" id="crossBtn">🎚 Crossfade: off</button>
   <button type="button" id="shareMoment">🔗 Share this moment</button>
   <button type="button" id="embedBtn">&lt;/&gt; Copy embed player</button>
@@ -1906,19 +1910,12 @@ document.addEventListener("keydown",e=>{
   document.querySelector("#tapeWeek").textContent="⭐ Tape of the week: "+r.artist;
 })();
 /* 70 EQ bass boost */
-let bassOn=false, audioCtx=null;
+let bassOn=false;
 document.querySelector("#bassBtn").addEventListener("click",e=>{
-  bassOn=!bassOn; e.currentTarget.textContent="🔊 Bass boost: "+(bassOn?"on":"off");
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    Object.values(audioNodes).forEach(a=>{
-      if(!a._bassSrc){ a._bassSrc=audioCtx.createMediaElementSource(a);
-        a._bass=audioCtx.createBiquadFilter(); a._bass.type="lowshelf"; a._bass.frequency.value=180;
-        a._bassSrc.connect(a._bass); a._bass.connect(audioCtx.destination); }
-      a._bass.gain.value=bassOn?12:0;
-    });
-    audioCtx.resume();
-  }catch(err){}
+  bassOn=!bassOn;
+  const icon=window.__mtHandVolIcon?window.__mtHandVolIcon(false):"";
+  e.currentTarget.innerHTML=icon+"<span>Bass boost: "+(bassOn?"on":"off")+"</span>";
+  if(window.__mtSetBass) window.__mtSetBass(bassOn);
 });
 /* 71 crossfade to next tape */
 let crossOn=false;
@@ -2010,7 +2007,7 @@ document.getElementById("topBtn").addEventListener("click",()=>scrollTo({top:0,b
 <button type="button" id="fpClose" style="float:right">Close</button>
 <h2 id="fpArtist">Melting Tapezine</h2><img id="fpArt" alt="Artwork"><div class="fp-chips" id="fpChips"></div><div class="fp-meta" id="fpMeta">Pick a tape below — nothing plays until you press play.</div>
 <div class="fp-seek" id="fpSeek"><div class="fp-fill" id="fpFill"></div></div><div id="fpTime">0:00 / 0:00</div>
-<div class="fp-controls"><button type="button" id="fpPrev">◀◀ Prev</button><button type="button" id="fpPlay">▶ Play</button><button type="button" id="fpPause">❚❚ Pause</button><button type="button" id="fpStop">■ Stop</button><button type="button" id="fpNext">Next ▶▶</button><button type="button" id="fpPip">PiP</button><span style="display:inline-flex;gap:6px;align-items:center"><button type="button" data-vol-mute aria-label="Mute">🔊</button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume"><span data-vol-label>100%</span></span></div>
+<div class="fp-controls"><button type="button" id="fpPrev">◀◀ Prev</button><button type="button" id="fpPlay">▶ Play</button><button type="button" id="fpPause">❚❚ Pause</button><button type="button" id="fpStop">■ Stop</button><button type="button" id="fpNext">Next ▶▶</button><button type="button" id="fpPip">PiP</button><span style="display:inline-flex;gap:6px;align-items:center"><button type="button" data-vol-mute aria-label="Mute"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume"><span data-vol-label>100%</span></span></div>
 <div style="text-align:center;margin:10px 0">
 <button type="button" id="modeLive">FULL LIVE RECORDING</button>
 <button type="button" id="modeMix">MIXTAPE</button>
@@ -2215,7 +2212,7 @@ document.querySelector("#mixInfo").addEventListener("click",()=>{const t=documen
    Chrome and other mobile browsers. 100% = full, up to 150% boost.
    Falls back to audio.volume where Web Audio is unavailable. */
 var AC=window.AudioContext||window.webkitAudioContext;
-var actx=null, gains=new WeakMap(), failed=new WeakSet();
+var actx=null, gains=new WeakMap(), nodes=new WeakMap(), failed=new WeakSet(), bassOn=false;
 function ensureCtx(){
   if(!AC) return null;
   if(!actx){ try{ actx=new AC(); }catch(e){ return null; } }
@@ -2229,9 +2226,10 @@ function route(a){
   var ctx=ensureCtx(); if(!ctx) return null;
   try{
     var src=ctx.createMediaElementSource(a);
+    var bass=ctx.createBiquadFilter(); bass.type="lowshelf"; bass.frequency.value=180; bass.gain.value=bassOn?12:0;
     var g=ctx.createGain();
-    src.connect(g); g.connect(ctx.destination);
-    gains.set(a,g);
+    src.connect(bass); bass.connect(g); g.connect(ctx.destination);
+    gains.set(a,g); nodes.set(a,{src:src,bass:bass,gain:g});
     return g;
   }catch(e){ failed.add(a); return null; }
 }
@@ -2249,7 +2247,12 @@ window.__mtSetVol=function(a,factor){
     try{ a.volume=Math.min(1,Math.max(0,level)); }catch(e){}
   }
 };
-window.__mtVolumeEngine={route:route,ensureCtx:ensureCtx,gains:gains};
+window.__mtSetBass=function(on){
+  bassOn=!!on; ensureCtx();
+  document.querySelectorAll("audio[data-audio-id]").forEach(function(a){route(a);var n=nodes.get(a);if(n)n.bass.gain.value=bassOn?12:0;});
+  if(window.__mixAudio){route(window.__mixAudio);var m=nodes.get(window.__mixAudio);if(m)m.bass.gain.value=bassOn?12:0;}
+};
+window.__mtVolumeEngine={route:route,ensureCtx:ensureCtx,gains:gains,nodes:nodes};
 if(window.__mtVolume==null)window.__mtVolume=1;
 window.__mtVolume=Math.min(1.5,Math.max(0,window.__mtVolume));
 function apply(){
@@ -2257,7 +2260,7 @@ function apply(){
   if(window.__mixAudio) window.__mtSetVol(window.__mixAudio,1);
   document.querySelectorAll("[data-vol]").forEach(function(r){r.max=150;r.value=Math.round(window.__mtVolume*100);});
   document.querySelectorAll("[data-vol-label]").forEach(function(el){el.textContent=Math.round(window.__mtVolume*100)+"%";});
-  document.querySelectorAll("[data-vol-mute]").forEach(function(b){if(innerWidth<=900&&b.closest("#fullPlayer")&&window.__mtHandVolIcon){b.innerHTML=window.__mtHandVolIcon(window.__mtVolume===0);}else{b.textContent=window.__mtVolume===0?"\u{1F507}":"\u{1F50A}";}});
+  document.querySelectorAll("[data-vol-mute]").forEach(function(b){if(window.__mtHandVolIcon){b.innerHTML=window.__mtHandVolIcon(window.__mtVolume===0);}else{b.textContent=window.__mtVolume===0?"\u{1F507}":"\u{1F50A}";}});
   try{localStorage.setItem("mtVolume",String(window.__mtVolume));}catch(e){}
 }
 window.__mtApplyVolume=apply;
