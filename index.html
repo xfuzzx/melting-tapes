@@ -2271,7 +2271,7 @@ document.addEventListener("pointerdown",function(){ensureCtx();},{passive:true})
 document.addEventListener("input",function(e){if(e.target.matches("[data-vol]")){ensureCtx();window.__mtVolume=Math.min(1.5,Math.max(0,e.target.value/100));if(window.__mtVolume>0)prev=window.__mtVolume;apply();}});
 document.addEventListener("click",function(e){if(e.target.closest("[data-vol-mute]")){ensureCtx();if(window.__mtVolume>0){prev=window.__mtVolume;window.__mtVolume=0;}else window.__mtVolume=prev||1;apply();}});
 apply();})();</script><script>
-/* Mini-player title marquee driver: moves #tunesNow to the right,
+/* Mini-player title marquee driver: moves #tunesNow to the left,
    frame by frame, seamless loop over two identical copies.
    Independent of CSS animation / hover / reduced-motion settings. */
 (function(){
@@ -2296,7 +2296,7 @@ apply();})();</script><script>
     var copyW=copy.getBoundingClientRect().width||copy.scrollWidth;
     if(!copyW) return;
     /* always scroll, short titles too */
-    var offset=-copyW+((t/1000*SPEED)%copyW);
+    var offset=-((t/1000*SPEED)%copyW);
     el.style.transform="translateX("+offset.toFixed(1)+"px)";
   }
   requestAnimationFrame(frame);
