@@ -994,13 +994,14 @@ function paintMiniMode(){
   if(mixBtn){mixBtn.classList.toggle("active",mix);mixBtn.setAttribute("aria-pressed",String(mix));}
 }
 window.__paintMiniMode=paintMiniMode;
-/* Mini-player label: Band + Song + Venue + Year.
+/* Mini-player label: Band + Song + Venue + City + Year.
    Mixtape knows the song; live full concerts derive the current song
    from the setlist timestamps in the record notes. */
 function cleanVenue(v){return String(v||"").replace(/^@/,"").trim();}
 function yearOf(d){const m=String(d||"").match(/\d{4}/);return m?m[0]:"";}
-function miniLabel(band,song,venue,year){
-  return [band,song,cleanVenue(venue),year].filter(Boolean).join(" \u2014 ");
+function cleanCity(c){return String(c||"").split(",")[0].trim();}
+function miniLabel(band,song,venue,city,year){
+  return [band,song,cleanVenue(venue),cleanCity(city),year].filter(Boolean).join(" \u2014 ");
 }
 const __liveSongsCache={};
 function liveSongAt(r,time){
@@ -1023,7 +1024,7 @@ function liveSongAt(r,time){
   return cur;
 }
 function liveMiniLabel(r,time){
-  return miniLabel(r.artist,liveSongAt(r,time||0),r.venue,yearOf(r.date));
+  return miniLabel(r.artist,liveSongAt(r,time||0),r.venue,r.city,yearOf(r.date));
 }
 window.__miniLabel=miniLabel;
 window.__yearOf=yearOf;
@@ -1989,7 +1990,7 @@ window.__mtClock=(function(){var fns=new Set(),timer=null;function tick(){fns.fo
 window.__mtClock.add(function(){var t=window.__mixNow,ma=window.__mixAudio,now=document.getElementById("tunesNow");if(window.__paintMiniMode)window.__paintMiniMode();
 if(t&&ma){var dur=Math.max(1,(t.end||0)-(t.start||0)),pos=Math.min(dur,Math.max(0,ma.currentTime-(t.start||0)));
 window.__nowPlaying={mode:"mixtape",artist:t.artist||"",title:t.title||"",art:t.art||"",position:pos,duration:dur,paused:ma.paused,volume:ma.volume};
-var label=window.__miniLabel?window.__miniLabel(t.artist||"",t.title||"",t.venue||"",window.__yearOf?window.__yearOf(t.date):""):("Mixtape: "+(t.artist||"")+" \u2014 "+(t.title||""));if(now&&window.__setTunesNow)window.__setTunesNow(label);
+var label=window.__miniLabel?window.__miniLabel(t.artist||"",t.title||"",t.venue||"",t.city||"",window.__yearOf?window.__yearOf(t.date):""):("Mixtape: "+(t.artist||"")+" \u2014 "+(t.title||""));if(now&&window.__setTunesNow)window.__setTunesNow(label);
 fill.style.width=(pos/dur*100)+"%";time.textContent=fmt(pos)+" / "+fmt(dur);return;}
 var a=cur(),r=RECORDS.find(function(x){return x.id===currentTunesId});
 if(r){window.__nowPlaying={mode:"live",id:r.id,artist:r.artist||"",title:r.title||"",art:r.artworkUrl||"",position:a?a.currentTime:0,duration:a&&a.duration?a.duration:(r.durationSec||0),paused:a?a.paused:true,volume:a?a.volume:1};
