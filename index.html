@@ -625,6 +625,12 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   #featuresBtn{display:inline-flex;align-items:center;gap:7px}
   #bassBtn{display:inline-flex;align-items:center;gap:7px}
   [data-vol-mute]{display:inline-flex;align-items:center;justify-content:center;background:#fff!important;color:#000;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35);padding:3px 6px;transform:rotate(-1.5deg);cursor:pointer}
+  button,a,input,select,textarea,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  input[type="range"][data-vol]{-webkit-appearance:none;appearance:none;height:26px;background:transparent;touch-action:pan-y;cursor:pointer}
+  input[type="range"][data-vol]::-webkit-slider-runnable-track{height:8px;background:#fff;border:2px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+  input[type="range"][data-vol]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-9px;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4);transform:rotate(-4deg)}
+  input[type="range"][data-vol]::-moz-range-track{height:8px;background:#fff;border:2px solid #000}
+  input[type="range"][data-vol]::-moz-range-thumb{width:18px;height:18px;border-radius:0;background:#fff;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
 }
 </style></head>
 <body>
@@ -988,11 +994,14 @@ function setTunesNow(label){
     el.classList.remove("scrolling");
     el.innerHTML=`<span class="tunes-now-copy">${esc(label)}</span><span class="tunes-now-copy" aria-hidden="true">${esc(label)}</span>`;
   }
-  requestAnimationFrame(()=>measureTunesNow(el));
+  if(el.dataset.measuredLabel!==label){el.dataset.measuredLabel=label;requestAnimationFrame(()=>measureTunesNow(el));}
 }
 window.__setTunesNow=setTunesNow;
+let __miniModePainted=null;
 function paintMiniMode(){
   const mix=!!window.__mixNow;
+  if(__miniModePainted===mix) return;
+  __miniModePainted=mix;
   const liveBtn=$("#miniModeLive"), mixBtn=$("#miniModeMix");
   if(liveBtn){liveBtn.classList.toggle("active",!mix);liveBtn.setAttribute("aria-pressed",String(!mix));}
   if(mixBtn){mixBtn.classList.toggle("active",mix);mixBtn.setAttribute("aria-pressed",String(mix));}
@@ -1197,7 +1206,7 @@ async function shareRecord(r){
 /* ---------------- rendering ---------------- */
 function artworkHTML(r){
   const inner = r.artworkUrl
-    ? `<img src="${esc(r.artworkUrl)}" alt="Concert artwork — ${esc(r.artist)}" loading="lazy">`
+    ? `<img src="${esc(r.artworkUrl)}" alt="Concert artwork — ${esc(r.artist)}" loading="lazy" decoding="async">`
     : `<div class="none"><b class="hl hl-load">No artwork yet</b></div>`;
   return `<div class="artwork"><span class="tape tl v6"></span>${inner}</div>`;
 }
@@ -1210,7 +1219,7 @@ function metaHTML(r){
   return `<div class="meta">${bits.join("")}</div>`;
 }
 function playerHTML(r){
-  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><div class="wave" data-wave="${esc(r.id)}" role="slider" aria-label="Seek waveform"><span class="wavefill" data-wavefill="${esc(r.id)}"></span></div><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="none" crossorigin="anonymous" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
+  return `<div class="custom-player"><button type="button" class="play-btn" data-play-btn="${esc(r.id)}" aria-label="Play ${esc(r.artist)}"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><div class="wave" data-wave="${esc(r.id)}" role="slider" aria-label="Seek waveform"><span class="wavefill" data-wavefill="${esc(r.id)}"></span></div><span class="ptime" data-ptime="${esc(r.id)}">0:00${r.durationSec ? " / " + fmtDuration(r.durationSec) : ""}</span><audio preload="metadata" crossorigin="anonymous" data-audio-id="${esc(r.id)}" src="${esc(r.playbackUrl || r.audioUrl)}"></audio></div>`;
 }
 function cardHTML(r){
   const facts = [r.format ? r.format.toUpperCase() : "", fmtSize(r.sizeBytes),
@@ -1558,7 +1567,10 @@ function playTunesRecord(r){ if(window.__mixAudio)window.__mixAudio.pause(); win
   currentTunes=a; currentTunesId=r.id;
   setTunesNow(liveMiniLabel(r,(typeof a!=="undefined"&&a)?a.currentTime||0:0));
   $("#tunesControls").classList.add("open");
-  a.dataset.mtFading="1"; (window.__mtSetVol?window.__mtSetVol(a,0):a.volume=0); a.play().catch(()=>{});
+  a.dataset.mtFading="1"; (window.__mtSetVol?window.__mtSetVol(a,0):a.volume=0);
+  a.preload="auto"; if(a.readyState===0){try{a.load();}catch(e){}}
+  a.play().catch(()=>{ const alt=(r.playbackUrl&&a.src.indexOf(r.playbackUrl)<0)?r.playbackUrl:r.audioUrl;
+    if(alt&&!a.dataset.mtFallback){a.dataset.mtFallback="1";a.src=alt;a.load();a.play().catch(()=>{});} });
   const ft0=performance.now(); const fin=now=>{if(window.__mtSetVol)window.__mtSetVol(a,Math.min(1,(now-ft0)/500));if(now-ft0<500)requestAnimationFrame(fin);else delete a.dataset.mtFading;};requestAnimationFrame(fin);
 }
 function stepTunes(dir){
@@ -1692,7 +1704,7 @@ document.addEventListener("click", e => {
   const sl = e.target.closest("[data-setlist-btn]");
   if (sl){ const id = sl.dataset.setlistBtn; setlistOpen[id] = !setlistOpen[id]; render(); return; }
 });
-$("#search").addEventListener("input", e => { query = e.target.value.trim(); page = 1; render(); });
+let __searchT=null; $("#search").addEventListener("input", e => { const v=e.target.value; clearTimeout(__searchT); __searchT=setTimeout(()=>{ query = v.trim(); page = 1; render(); },120); });
 
 /* contact form -> formto (JSON). The endpoint is an alias: no email
    address of Juri's appears anywhere on the page. */
@@ -1990,11 +2002,11 @@ window.__mtClock.add(function(){var t=window.__mixNow,ma=window.__mixAudio,now=d
 if(t&&ma){var dur=Math.max(1,(t.end||0)-(t.start||0)),pos=Math.min(dur,Math.max(0,ma.currentTime-(t.start||0)));
 window.__nowPlaying={mode:"mixtape",artist:t.artist||"",title:t.title||"",art:t.art||"",position:pos,duration:dur,paused:ma.paused,volume:ma.volume};
 var label=window.__miniLabel?window.__miniLabel(t.artist||"",t.title||"",t.venue||"",t.city||"",window.__yearOf?window.__yearOf(t.date):""):("Mixtape: "+(t.artist||"")+" \u2014 "+(t.title||""));if(now&&window.__setTunesNow)window.__setTunesNow(label);
-fill.style.width=(pos/dur*100)+"%";time.textContent=fmt(pos)+" / "+fmt(dur);return;}
+var fw=(pos/dur*100).toFixed(1)+"%";if(fill.style.width!==fw)fill.style.width=fw;var tt=fmt(pos)+" / "+fmt(dur);if(time.textContent!==tt)time.textContent=tt;return;}
 var a=cur(),r=RECORDS.find(function(x){return x.id===currentTunesId});
 if(r){window.__nowPlaying={mode:"live",id:r.id,artist:r.artist||"",title:r.title||"",art:r.artworkUrl||"",position:a?a.currentTime:0,duration:a&&a.duration?a.duration:(r.durationSec||0),paused:a?a.paused:true,volume:a?a.volume:1};
 var label2=window.__liveMiniLabel?window.__liveMiniLabel(r,a?a.currentTime:0):("Live: "+r.artist+" \u2014 "+r.title);if(now&&window.__setTunesNow)window.__setTunesNow(label2);}
-if(a&&a.duration){fill.style.width=(a.currentTime/a.duration*100)+"%";time.textContent=fmt(a.currentTime)+" / "+fmt(a.duration);}
+if(a&&a.duration){var fw2=(a.currentTime/a.duration*100).toFixed(1)+"%";if(fill.style.width!==fw2)fill.style.width=fw2;var tt2=fmt(a.currentTime)+" / "+fmt(a.duration);if(time.textContent!==tt2)time.textContent=tt2;}
 else if(r&&r.durationSec){fill.style.width="0%";time.textContent=fmt(0)+" / "+fmt(r.durationSec);}});
 seek.addEventListener("click",function(e){e.stopPropagation();var r=seek.querySelector(".tunes-wave").getBoundingClientRect();var f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(window.__mixNow&&window.__mixAudio){var t=window.__mixNow,d=Math.max(1,t.end-t.start);window.__mixAudio.currentTime=t.start+f*d;fill.style.width=(f*100)+"%";time.textContent=fmt(f*d)+" / "+fmt(d);return;}var a=cur();if(!a||!a.duration)return;a.currentTime=f*a.duration;fill.style.width=(f*100)+"%";time.textContent=fmt(a.currentTime)+" / "+fmt(a.duration)});})();
 </script>
@@ -2206,7 +2218,7 @@ document.querySelector("#modeMix").addEventListener("click",()=>{document.queryS
 document.querySelector("#modeLive").addEventListener("click",()=>{if(window.__mixAudio)window.__mixAudio.pause();window.__mixNow=null;document.querySelector("#mixBox").style.display="none";document.querySelector("#fpList").style.display="";});
 document.querySelector("#mixInfo").addEventListener("click",()=>{const t=document.querySelector("#mixInfoText");t.style.display=t.style.display==="none"?"block":"none";});
 </script>
-<script>["refreshBtn","downBtn","topBtn"].forEach(id=>{const b=document.getElementById(id);if(b){document.body.appendChild(b);b.removeAttribute("style");b.style.cssText="position:fixed;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.35);backdrop-filter:blur(2px);font-size:18px;cursor:pointer;display:block";}});document.getElementById("downBtn").style.bottom="246px";document.getElementById("refreshBtn").style.bottom="198px";document.getElementById("topBtn").style.bottom="150px";</script><script>document.addEventListener("click",e=>{if(e.target.id==="tunesClose")document.getElementById("tunesControls").classList.remove("open")});</script><script>document.addEventListener("click",e=>{if(e.target.closest("#notifyBtn")&&!("Notification" in window))alert("On iPhone: Share → Add to Home Screen, open the app, then tap Expand your awareness.");});</script><script>document.addEventListener("visibilitychange",()=>{if(document.hidden)document.querySelectorAll("audio").forEach(a=>{if(!a.paused)a.dataset.wasPlaying=1,a.pause()});else document.querySelectorAll("audio").forEach(a=>{if(a.dataset.wasPlaying){delete a.dataset.wasPlaying;a.play().catch(()=>{})}})});</script><script>let st;addEventListener("scroll",()=>{document.body.classList.add("scrolling");clearTimeout(st);st=setTimeout(()=>document.body.classList.remove("scrolling"),400)},{passive:true});</script><style>body.scrolling #installApp,body.scrolling #notifyBtn{opacity:0!important;pointer-events:none!important}</style><div id="onlineNow" style="position:fixed;top:8px;right:8px;z-index:999;font-family:monospace;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;font-size:11px;border-radius:12px"><span style="color:#0f0">●</span> <span id="onlineCount">—</span> ONLINE NOW</div><script>fetch("https://melting-tapes-comments.bandcom.workers.dev/online").then(r=>r.json()).then(d=>document.getElementById("onlineCount").textContent=d.count).catch(()=>document.getElementById("onlineCount").textContent="—")</script><script>(function(){var prev=1;try{var saved=parseFloat(localStorage.getItem("mtVolume"));if(isFinite(saved))window.__mtVolume=Math.min(1.5,Math.max(0,saved));}catch(e){}
+<script>["refreshBtn","downBtn","topBtn"].forEach(id=>{const b=document.getElementById(id);if(b){document.body.appendChild(b);b.removeAttribute("style");b.style.cssText="position:fixed;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.35);backdrop-filter:blur(2px);font-size:18px;cursor:pointer;display:block";}});document.getElementById("downBtn").style.bottom="246px";document.getElementById("refreshBtn").style.bottom="198px";document.getElementById("topBtn").style.bottom="150px";</script><script>document.addEventListener("click",e=>{if(e.target.id==="tunesClose")document.getElementById("tunesControls").classList.remove("open")});</script><script>document.addEventListener("click",e=>{if(e.target.closest("#notifyBtn")&&!("Notification" in window))alert("On iPhone: Share → Add to Home Screen, open the app, then tap Expand your awareness.");});</script><script>document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.__mtVolumeEngine)window.__mtVolumeEngine.ensureCtx();});/* keep playing in background / on lock screen */</script><style>body.scrolling #installApp,body.scrolling #notifyBtn{opacity:0!important;pointer-events:none!important}</style><div id="onlineNow" style="position:fixed;top:8px;right:8px;z-index:999;font-family:monospace;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;font-size:11px;border-radius:12px"><span style="color:#0f0">●</span> <span id="onlineCount">—</span> ONLINE NOW</div><script>fetch("https://melting-tapes-comments.bandcom.workers.dev/online").then(r=>r.json()).then(d=>document.getElementById("onlineCount").textContent=d.count).catch(()=>document.getElementById("onlineCount").textContent="—")</script><script>(function(){var prev=1;try{var saved=parseFloat(localStorage.getItem("mtVolume"));if(isFinite(saved))window.__mtVolume=Math.min(1.5,Math.max(0,saved));}catch(e){}
 /* Volume engine: Web Audio gain stage so the slider works independently
    of system volume on iOS Safari (where audio.volume is read-only),
    Chrome and other mobile browsers. 100% = full, up to 150% boost.
@@ -2271,12 +2283,43 @@ document.addEventListener("pointerdown",function(){ensureCtx();},{passive:true})
 document.addEventListener("input",function(e){if(e.target.matches("[data-vol]")){ensureCtx();window.__mtVolume=Math.min(1.5,Math.max(0,e.target.value/100));if(window.__mtVolume>0)prev=window.__mtVolume;apply();}});
 document.addEventListener("click",function(e){if(e.target.closest("[data-vol-mute]")){ensureCtx();if(window.__mtVolume>0){prev=window.__mtVolume;window.__mtVolume=0;}else window.__mtVolume=prev||1;apply();}});
 apply();})();</script><script>
+/* Lock-screen / background controls (Media Session), where supported. */
+(function(){
+  if(!("mediaSession" in navigator)) return;
+  var lastKey="";
+  function update(){
+    var n=window.__nowPlaying; if(!n) return;
+    var key=[n.mode,n.artist,n.title].join("|");
+    if(key!==lastKey){
+      lastKey=key;
+      try{
+        navigator.mediaSession.metadata=new MediaMetadata({
+          title:n.title||n.artist||"Melting Tapezine",
+          artist:n.artist||"Melting Tapezine",
+          album:"Melting Tapezine",
+          artwork:n.art?[{src:n.art}]:[]
+        });
+      }catch(e){}
+    }
+    try{ navigator.mediaSession.playbackState=n.paused?"paused":"playing"; }catch(e){}
+  }
+  if(window.__mtClock) window.__mtClock.add(update);
+  function click(id){var b=document.getElementById(id); if(b) b.click();}
+  try{
+    navigator.mediaSession.setActionHandler("play",function(){click("tunesPlay");});
+    navigator.mediaSession.setActionHandler("pause",function(){click("tunesPause");});
+    navigator.mediaSession.setActionHandler("previoustrack",function(){click("tunesPrev");});
+    navigator.mediaSession.setActionHandler("nexttrack",function(){click("tunesNext");});
+  }catch(e){}
+})();
+</script>
+<script>
 /* Mini-player title marquee driver: moves #tunesNow to the left,
    frame by frame, seamless loop over two identical copies.
    Independent of CSS animation / hover / reduced-motion settings. */
 (function(){
   var el=document.getElementById("tunesNow"); if(!el) return;
-  var SPEED=45, lastLabel=null;
+  var SPEED=45, lastLabel=null, copyW=0;
   function esc2(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function frame(t){
     requestAnimationFrame(frame);
@@ -2285,16 +2328,20 @@ apply();})();</script><script>
     if(!box || !box.clientWidth) return;
     var label=el.dataset.label||"";
     if(!label) return;
+    var controls=document.getElementById("tunesControls");
+    if(controls && !controls.classList.contains("open")) return;
     if(lastLabel!==label || !el.querySelector(".tunes-now-copy")){
       if(lastLabel!==label){
         el.innerHTML='<span class="tunes-now-copy">'+esc2(label)+'</span><span class="tunes-now-copy" aria-hidden="true">'+esc2(label)+'</span>';
-        lastLabel=label;
+        lastLabel=label; copyW=0;
       }
     }
-    var copy=el.querySelector(".tunes-now-copy");
-    if(!copy) return;
-    var copyW=copy.getBoundingClientRect().width||copy.scrollWidth;
-    if(!copyW) return;
+    if(!copyW){
+      var copy=el.querySelector(".tunes-now-copy");
+      if(!copy) return;
+      copyW=copy.getBoundingClientRect().width||copy.scrollWidth;
+      if(!copyW) return;
+    }
     /* always scroll, short titles too */
     var offset=-((t/1000*SPEED)%copyW);
     el.style.transform="translateX("+offset.toFixed(1)+"px)";
