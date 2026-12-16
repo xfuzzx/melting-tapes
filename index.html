@@ -2268,7 +2268,64 @@ document.querySelector("#modeMix").addEventListener("click",()=>{document.queryS
 document.querySelector("#modeLive").addEventListener("click",()=>{if(window.__mixAudio)window.__mixAudio.pause();window.__mixNow=null;document.querySelector("#mixBox").style.display="none";document.querySelector("#fpList").style.display="";});
 document.querySelector("#mixInfo").addEventListener("click",()=>{const t=document.querySelector("#mixInfoText");t.style.display=t.style.display==="none"?"block":"none";});
 </script>
-<script>["refreshBtn","downBtn","topBtn"].forEach(id=>{const b=document.getElementById(id);if(b){document.body.appendChild(b);b.removeAttribute("style");b.style.cssText="position:fixed;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.35);backdrop-filter:blur(2px);font-size:18px;cursor:pointer;display:block";}});document.getElementById("downBtn").style.bottom="246px";document.getElementById("refreshBtn").style.bottom="198px";document.getElementById("topBtn").style.bottom="150px";</script><script>document.addEventListener("click",e=>{if(e.target.id==="tunesClose")document.getElementById("tunesControls").classList.remove("open")});</script><script>document.addEventListener("click",e=>{if(e.target.closest("#notifyBtn")&&!("Notification" in window))alert("On iPhone: Share → Add to Home Screen, open the app, then tap Expand your awareness.");});</script><script>document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.__mtVolumeEngine)window.__mtVolumeEngine.ensureCtx();});/* keep playing in background / on lock screen */</script><style>body.scrolling #installApp,body.scrolling #notifyBtn{opacity:0!important;pointer-events:none!important}</style><div id="onlineNow" style="position:fixed;top:8px;right:8px;z-index:999;font-family:monospace;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;font-size:11px;border-radius:12px"><span style="color:#0f0">●</span> <span id="onlineCount">—</span> ONLINE NOW</div><script>fetch("https://melting-tapes-comments.bandcom.workers.dev/online").then(r=>r.json()).then(d=>document.getElementById("onlineCount").textContent=d.count).catch(()=>document.getElementById("onlineCount").textContent="—")</script><script>(function(){var prev=1;try{var saved=parseFloat(localStorage.getItem("mtVolume"));if(isFinite(saved))window.__mtVolume=Math.min(1.5,Math.max(0,saved));}catch(e){}
+<script>["refreshBtn","downBtn","topBtn"].forEach(id=>{const b=document.getElementById(id);if(b){document.body.appendChild(b);b.removeAttribute("style");b.style.cssText="position:fixed;right:14px;z-index:90;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:rgba(255,255,255,.35);backdrop-filter:blur(2px);font-size:18px;cursor:pointer;display:block";}});document.getElementById("downBtn").style.bottom="246px";document.getElementById("refreshBtn").style.bottom="198px";document.getElementById("topBtn").style.bottom="150px";</script><script>document.addEventListener("click",e=>{if(e.target.id==="tunesClose")document.getElementById("tunesControls").classList.remove("open")});</script><script>document.addEventListener("click",e=>{if(e.target.closest("#notifyBtn")&&!("Notification" in window))alert("On iPhone: Share → Add to Home Screen, open the app, then tap Expand your awareness.");});</script><script>document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.__mtVolumeEngine)window.__mtVolumeEngine.ensureCtx();});/* keep playing in background / on lock screen */</script><style>body.scrolling #installApp,body.scrolling #notifyBtn{opacity:0!important;pointer-events:none!important}</style><div id="onlineNow" style="position:fixed;top:8px;right:8px;z-index:999;font-family:monospace;background:rgba(0,0,0,.6);color:#fff;padding:2px 6px;font-size:11px;border-radius:12px"><span style="color:#0f0">●</span> <span id="onlineCount">—</span> ONLINE NOW</div><script>
+/* Live visitor count: real presence heartbeat, no fake numbers.
+   Each visitor heartbeats a salted hash of their public IP every 20s
+   on a public presence channel; distinct IPs seen in the last 65s count,
+   so multiple tabs/devices on the same IP count once. */
+(function(){
+  var el=document.getElementById("onlineCount"); if(!el) return;
+  var TOPIC="melting-tapezine-presence-xfuzzx-9f3k2";
+  var BASE="https://ntfy.sh/"+TOPIC;
+  /* Count by IP address, not by tab: heartbeat id is a salted hash of
+     the visitor's public IP, so tabs/devices on the same IP count once.
+     The raw IP is never sent to the presence channel. */
+  var id=null;
+  var seen={};
+  function hashIp(ip){
+    var data=new TextEncoder().encode("melting-tapezine:"+ip);
+    return crypto.subtle.digest("SHA-256",data).then(function(buf){
+      return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("").slice(0,24);
+    });
+  }
+  function resolveIp(){
+    var urls=["https://api.ipify.org?format=json","https://api64.ipify.org?format=json"];
+    function attempt(i){
+      if(i>=urls.length) return;
+      fetch(urls[i]).then(function(r){return r.json();}).then(function(d){
+        if(!d.ip) throw new Error("no ip");
+        return hashIp(d.ip);
+      }).then(function(h){ id=h; beat(); }).catch(function(){ attempt(i+1); });
+    }
+    attempt(0);
+  }
+  function paint(){
+    var now=Date.now(),n=0;
+    for(var k in seen){ if(now-seen[k]>65000) delete seen[k]; else n++; }
+    el.textContent=n;
+  }
+  function beat(){
+    if(!id){ paint(); return; }
+    seen[id]=Date.now(); paint();
+    fetch(BASE,{method:"POST",body:JSON.stringify({id:id}),headers:{"Content-Type":"text/plain"}}).catch(function(){});
+  }
+  try{
+    var es=new EventSource(BASE+"/sse");
+    es.onmessage=function(ev){
+      try{ var d=JSON.parse(ev.data); var m=JSON.parse(d.message||"{}");
+        if(m.id){ seen[m.id]=Date.now(); paint(); } }catch(e){}
+    };
+  }catch(e){}
+  fetch(BASE+"/json?poll=1&since=70s").then(function(r){return r.text();}).then(function(t){
+    t.split("\n").forEach(function(line){
+      try{ var d=JSON.parse(line); var m=JSON.parse(d.message||"{}");
+        if(m.id&&d.time) seen[m.id]=d.time*1000; }catch(e){}
+    }); paint();
+  }).catch(function(){});
+  resolveIp(); setInterval(beat,20000); setInterval(paint,5000);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) beat(); });
+})();
+</script><script>(function(){var prev=1;try{var saved=parseFloat(localStorage.getItem("mtVolume"));if(isFinite(saved))window.__mtVolume=Math.min(1.5,Math.max(0,saved));}catch(e){}
 /* Volume engine: Web Audio gain stage so the slider works independently
    of system volume on iOS Safari (where audio.volume is read-only),
    Chrome and other mobile browsers. 100% = full, up to 150% boost.
