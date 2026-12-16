@@ -292,12 +292,60 @@ jobs:
             exit 1
           fi
 
+      - name: Upload Itches ProMix MP3 to existing release and build playback copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="audio/itches-fuerth-2026-promix.m4a"
+          if [ -f "$OUT" ]; then echo "already done"; exit 0; fi
+          mkdir -p audio /tmp/parts
+          curl -fL --retry 3 -o /tmp/parts/aa "https://muse.ai/files/580295281843034/30047027168248561/cwe8txot92ol0l9n45onr6yu/itches.part.aa"
+          curl -fL --retry 3 -o /tmp/parts/ab "https://muse.ai/files/580295281843034/29928317743476108/l20s7z24vtp7efchcf689waj/itches.part.ab"
+          curl -fL --retry 3 -o /tmp/parts/ac "https://muse.ai/files/580295281843034/1106650252422802/u557u7jwpf7k02g4ynrq0f46/itches.part.ac"
+          curl -fL --retry 3 -o /tmp/parts/ad "https://muse.ai/files/580295281843034/1173518538404185/ca9dxzk81e9a60e3olvknszy/itches.part.ad"
+          cat /tmp/parts/aa /tmp/parts/ab /tmp/parts/ac /tmp/parts/ad > /tmp/Itches_Fuerth_2026_PROMIX.mp3
+          test "$(stat -c%s /tmp/Itches_Fuerth_2026_PROMIX.mp3)" = "146478183"
+          gh release upload "itches-fürth-2026" /tmp/Itches_Fuerth_2026_PROMIX.mp3 --clobber
+          ffmpeg -y -i /tmp/Itches_Fuerth_2026_PROMIX.mp3 -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+
+      - name: Upload Angine ProMix MP3 to existing release and build playback copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="audio/angine-de-poitrine-hamburg-2026-promix.m4a"
+          if [ -f "$OUT" ]; then echo "already done"; exit 0; fi
+          mkdir -p audio /tmp/aparts
+          curl -fL --retry 3 -o /tmp/aparts/aa "https://muse.ai/files/580295281843034/1741236954015721/7llw7ha9mh32eq8z0z6obach/angine.part.aa"
+          curl -fL --retry 3 -o /tmp/aparts/ab "https://muse.ai/files/580295281843034/1193318846569362/3u8uo3b0gpmjes9y7eki9ag5/angine.part.ab"
+          curl -fL --retry 3 -o /tmp/aparts/ac "https://muse.ai/files/580295281843034/4738981586333137/ddk5cds1zo9treioomtyzqyu/angine.part.ac"
+          curl -fL --retry 3 -o /tmp/aparts/ad "https://muse.ai/files/580295281843034/1699009798271575/pol2b1ldt7rqawjys6bw4yjv/angine.part.ad"
+          cat /tmp/aparts/aa /tmp/aparts/ab /tmp/aparts/ac /tmp/aparts/ad > /tmp/Angine_de_Poitrine_Hamburg_2026_PROMIX.mp3
+          test "$(stat -c%s /tmp/Angine_de_Poitrine_Hamburg_2026_PROMIX.mp3)" = "163720721"
+          gh release upload "angine-de-poitrine-hamburg-2026" /tmp/Angine_de_Poitrine_Hamburg_2026_PROMIX.mp3 --clobber
+          ffmpeg -y -i /tmp/Angine_de_Poitrine_Hamburg_2026_PROMIX.mp3 -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+
+      - name: Build Kosmetika ProMix playback copy if missing
+        run: |
+          set -euo pipefail
+          OUT="audio/kosmetika-fuerth-2026-promix.m4a"
+          if [ -f "$OUT" ]; then echo "already done"; exit 0; fi
+          mkdir -p audio
+          curl -fL --retry 3 -o /tmp/kosmetika-promix.mp3 "https://github.com/xfuzzx/melting-tapes/releases/download/kosmetika-f%C3%BCrth-2026/Kosmetika_Fuerth_2026_PROMIX.mp3"
+          test "$(stat -c%s /tmp/kosmetika-promix.mp3)" = "124759474"
+          ffmpeg -y -i /tmp/kosmetika-promix.mp3 -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -movflags +faststart "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+
+
       - name: Commit playback copy
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a audio/angine-de-poitrine-hamburg-2026.m4a audio/cosmic-kitten-fuerth-2026.m4a audio/hassan-k-fuerth-2026.m4a audio/meatbodies-nuernberg-2026.m4a audio/defiance-fuerth-2026.m4a audio/orb-munich-2026.m4a audio/itches-fuerth-2026.m4a audio/technopolice-bayreuth-2026.m4a audio/the-devils-fuerth-2019.m4a audio/toy-dolls-nuernberg-2019.m4a audio/meatbodies-berlin-2023.m4a audio/pabst-erlangen-2021.m4a
+          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a audio/angine-de-poitrine-hamburg-2026.m4a audio/cosmic-kitten-fuerth-2026.m4a audio/hassan-k-fuerth-2026.m4a audio/meatbodies-nuernberg-2026.m4a audio/defiance-fuerth-2026.m4a audio/orb-munich-2026.m4a audio/itches-fuerth-2026.m4a audio/technopolice-bayreuth-2026.m4a audio/the-devils-fuerth-2019.m4a audio/toy-dolls-nuernberg-2019.m4a audio/meatbodies-berlin-2023.m4a audio/pabst-erlangen-2021.m4a audio/itches-fuerth-2026-promix.m4a audio/angine-de-poitrine-hamburg-2026-promix.m4a audio/kosmetika-fuerth-2026-promix.m4a
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
