@@ -190,6 +190,7 @@
   .btn:active{transform:translate(2px,2px)}
   .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
   .heart{font-size:21px;line-height:1}
+  .description{white-space:pre-wrap;font-size:17.5px;line-height:1.75;border:2px solid var(--ink);padding:14px 18px;margin-top:14px;background:rgba(255,255,255,.8);transform:rotate(-.3deg)}
   .setlist{white-space:pre-wrap;font-size:17.5px;line-height:1.75;border:2px dashed var(--ink);padding:14px 18px;margin-top:14px;background:rgba(255,255,255,.55)}
   .hidden-tag{display:inline-block;background:var(--ink);color:var(--paper);padding:3px 12px;font-size:15px;transform:rotate(1.5deg)}
   /* ---------- pagination ---------- */
@@ -942,8 +943,9 @@ const RECORDS = [
     sizeBytes: 150796046,
     audioUrl: "https://github.com/xfuzzx/melting-tapes/releases/download/meatbodies-berlin-2023/Meatbodies_Berlin_2023_PROMIX.mp3",
     playbackUrl: "audio/meatbodies-berlin-2023.m4a",
-    artworkUrl: "artwork/meatbodies-berlin-2023.svg?v=87",
-    notes: "Support: The Pleasure Majenta\nPro Mix Intelligent master (-10.88 LUFS, TP -1.10 dBTP)\n© Meatbodies, Berlin"
+    artworkUrl: "artwork/meatbodies-berlin-2023.svg?v=88",
+    description: "Support: The Pleasure Majenta\nPro Mix Intelligent master (-10.88 LUFS, TP -1.10 dBTP)\n© Meatbodies, Berlin",
+    notes: ""
   }
 ];
 
@@ -1257,6 +1259,7 @@ function cardHTML(r){
     ? `<button class="btn strip hl" data-setlist-btn="${esc(r.id)}" aria-expanded="${!!setlistOpen[r.id]}">Setlist ${setlistOpen[r.id] ? "on" : "off"}</button>` : "";
   const setlist = (r.notes && setlistOpen[r.id])
     ? `<div class="setlist">${esc(r.notes).replace(/(\d+):(\d{2})(?::(\d{2}))?/g,(m,h,mi,se)=>`<button type="button" class="seek" data-seek-to="${esc(r.id)}" data-sec="${se?(+h)*3600+(+mi)*60+(+se):(+h)*60+(+mi)}">${m}</button>`)}</div>` : "";
+  const description = r.description ? `<div class="description">${esc(r.description)}</div>` : "";
   return `
   <article class="card strip" id="${esc(r.id)}">
     <span class="tape tl v1"></span><span class="tape tr v2"></span>
@@ -1274,6 +1277,7 @@ function cardHTML(r){
       ${setlistBtn}
       <button class="btn strip hl" data-comment-btn="${esc(r.id)}" aria-expanded="${!!commentsOpen[r.id]}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
     </div>
+    ${description}
     ${setlist}
     ${commentsOpen[r.id] ? commentsHTML(r) : ""}
     <div class="player">${player}</div>
@@ -1314,6 +1318,7 @@ function tileHTML(r){
       <button class="btn strip hl" data-share-btn="${esc(r.id)}">Share</button>${supportHTML(r)}
       <button class="btn strip hl" data-comment-library="${esc(r.id)}">💬 Comment · <span data-comment-count="${esc(r.id)}">—</span></button>
     </div>
+    ${r.description ? `<div class="description">${esc(r.description)}</div>` : ""}
     ${(r.notes && setlistOpen[r.id]) ? `<div class="setlist">${esc(r.notes).replace(/(\d+):(\d{2})(?::(\d{2}))?/g,(m,h,mi,se)=>`<button type="button" class="seek" data-seek-to="${esc(r.id)}" data-sec="${se?(+h)*3600+(+mi)*60+(+se):(+h)*60+(+mi)}">${m}</button>`)}</div>` : ""}
     <div class="player">${player}</div>
   </article>`;
