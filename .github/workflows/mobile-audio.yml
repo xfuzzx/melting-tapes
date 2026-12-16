@@ -254,12 +254,31 @@ jobs:
             exit 1
           fi
 
+      - name: Build Meatbodies Berlin 2023 playback copy if missing
+        run: |
+          set -euo pipefail
+          OUT="audio/meatbodies-berlin-2023.m4a"
+          if [ -f "$OUT" ]; then
+            echo "Meatbodies Berlin 2023 playback copy already exists, nothing to do."
+            exit 0
+          fi
+          mkdir -p audio
+          curl -fL --retry 3 -o /tmp/meatbodies-berlin-2023.mp3 "https://github.com/xfuzzx/melting-tapes/releases/download/meatbodies-berlin-2023/Meatbodies.-.Live.%40.Berghain.Cantine.Berlin.DE.-.14.07.2023.Pro.Mix.Intelligent.mp3"
+          ffmpeg -y -i /tmp/meatbodies-berlin-2023.mp3 -vn -c:a aac -b:a 160k -ac 2 -ar 44100 -metadata title="Meatbodies — Full Concert Rec @ Berghain Cantine, Berlin, DE (14.07.2023)" -metadata artist="Meatbodies" -movflags +faststart "$OUT"
+          ls -lh "$OUT"
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$OUT"
+          SIZE=$(stat -c%s "$OUT")
+          if [ "$SIZE" -ge 100000000 ]; then
+            echo "File too large for repo: $SIZE"
+            exit 1
+          fi
+
       - name: Commit playback copy
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a audio/angine-de-poitrine-hamburg-2026.m4a audio/cosmic-kitten-fuerth-2026.m4a audio/hassan-k-fuerth-2026.m4a audio/meatbodies-nuernberg-2026.m4a audio/defiance-fuerth-2026.m4a audio/orb-munich-2026.m4a audio/itches-fuerth-2026.m4a audio/technopolice-bayreuth-2026.m4a audio/the-devils-fuerth-2019.m4a audio/toy-dolls-nuernberg-2019.m4a
+          git add audio/fuzz-so36-2023.m4a audio/kosmetika-fuerth-2026.m4a audio/angine-de-poitrine-hamburg-2026.m4a audio/cosmic-kitten-fuerth-2026.m4a audio/hassan-k-fuerth-2026.m4a audio/meatbodies-nuernberg-2026.m4a audio/defiance-fuerth-2026.m4a audio/orb-munich-2026.m4a audio/itches-fuerth-2026.m4a audio/technopolice-bayreuth-2026.m4a audio/the-devils-fuerth-2019.m4a audio/toy-dolls-nuernberg-2019.m4a audio/meatbodies-berlin-2023.m4a
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
