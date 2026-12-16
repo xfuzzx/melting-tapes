@@ -745,7 +745,7 @@ const RECORDS = [
   },
   {
     id: "pabst-erlangen-2021",
-    artist: "Pabst",
+    artist: "Pabst (Germany)",
     title: "Full Concert Rec @ E-Werk, Erlangen, De (2021)",
     date: "2021-01-01",
     venue: "@E-Werk",
@@ -759,8 +759,8 @@ const RECORDS = [
     sizeBytes: 116322889,
     audioUrl: "https://github.com/xfuzzx/melting-tapes/releases/download/pabst-erlangen-2021/Pabst_Erlangen_2021_PROMIX.mp3",
     playbackUrl: "audio/pabst-erlangen-2021.m4a",
-    artworkUrl: "artwork/pabst-erlangen-2021.svg?v=93",
-    description: "Support the band: https://www.instagram.com/pabsttheband",
+    artworkUrl: "artwork/pabst-erlangen-2021.svg?v=94",
+    description: "",
     notes: ""
   },
   {
@@ -1315,6 +1315,7 @@ const SUPPORT = {
 "technopolice-bayreuth-2026-04-13":[["https://www.instagram.com/technopolice_band","@technopolice_band"]],
 "the-devils-fuerth-2019-11-16":[["https://www.instagram.com/thedevils_insta","@thedevils_insta"]],
 "toy-dolls-nuernberg-2019-10-07":[["https://www.instagram.com/michaelolgaalgar","@michaelolgaalgar"]],
+"pabst-erlangen-2021":[["https://www.instagram.com/pabsttheband","@pabsttheband"]],
 "fuzz-berlin-2023-03-02":[["https://www.instagram.com/tysegall","Ty @tysegall"],["https://www.instagram.com/yeahchadyeah","Chad @yeahchadyeah"],["https://www.instagram.com/c.f.m_la","Charles @c.f.m_la"]]
 };
 function supportHTML(r){ const l=SUPPORT[r.id]; if(!l) return ""; return l.map(x=>`<a class="btn strip hl" href="${x[0]}" target="_blank" rel="noopener">Support this band ${x[1]}</a>`).join(""); }
