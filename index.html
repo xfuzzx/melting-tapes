@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melting Tapezine</title>
 <!-- melting-tapes-aesthetic-v21-angine-canada -->
-<meta name="description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
+<meta name="description" content="A DIY non-profit project keeping live music real. Turn it up loud!  — xx">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Melting Tapezine">
-<meta property="og:description" content="A DIY non-profit project sharing raw full concert live recordings in times when art is getting less and less real. Turn it up loud! Headphones on — xx">
+<meta property="og:description" content="A DIY non-profit project keeping live music real. Turn it up loud!  — xx">
 <meta property="og:url" content="https://xfuzzx.github.io/melting-tapes/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Melting Tapezine">
-<meta name="twitter:description" content="A DIY non-profit project sharing raw full concert live recordings. Turn it up loud! Headphones on — xx">
+<meta name="twitter:description" content="A DIY non-profit project keeping live music real. Turn it up loud!  — xx">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Crect x='6' y='16' width='52' height='32' fill='%23000'/%3E%3Ccircle cx='22' cy='32' r='6' fill='%23fff'/%3E%3Ccircle cx='42' cy='32' r='6' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
@@ -644,7 +644,7 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
       <span class="tape tl v1"></span><span class="tape tr v2"></span>
       <h1 class="hand oneline fit glitch glitch-load" id="mastheadTitle" data-text="MELTING TAPEZINE">MELTING TAPEZINE</h1>
     </div>
-    <div><p class="blurb strip hl hl-load">Raw full concerts, recorded by me in the crowd — no edits, no polish, just the night as it happened. A DIY non-profit project keeping live music real. Turn it up loud! Headphones on — xx</p></div>
+    <div><p class="blurb strip hl hl-load">Raw full concerts, recorded by me in the crowd — no edits, no polish, just the night as it happened. A DIY non-profit project keeping live music real. Turn it up loud!  — xx</p></div>
     <div><span class="stats strip hl hl-load oneline" id="stats"></span></div>
   </header>
 
@@ -1237,7 +1237,7 @@ async function toggleLike(r){
 /* ---------------- share ---------------- */
 async function shareRecord(r){
   const url = location.href.split("#")[0] + "#" + r.id;
-  const text = `${r.artist} — ${r.title}\n${fmtDate(r.date)} · ${r.venue}, ${r.city}\nMelting Tapezine — raw full concert live recordings. Turn it up loud! Headphones on — xx`;
+  const text = `${r.artist} — ${r.title}\n${fmtDate(r.date)} · ${r.venue}, ${r.city}\nMelting Tapezine — A DIY non-profit project keeping live music real. Turn it up loud!  — xx`;
   if (navigator.share){
     try { await navigator.share({ title: "Melting Tapezine — " + r.artist, text, url }); return; }
     catch (e){ if (e && e.name === "AbortError") return; }
