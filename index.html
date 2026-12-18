@@ -900,7 +900,7 @@ const RECORDS = [
     city: "Fürth, Germany",
     genre: "Synth Punk / ART NEW WAVE",
     source: "Zoom H1n",
-    published: true,
+    published: false,
     downloadable: true,
     durationSec: 3113,
     format: "mp3",
@@ -1172,7 +1172,7 @@ function visibleRecords(){
   if(!filterSort||filterSort==="new") list=[...list].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   if(filterSort==="old") list=[...list].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   if(filterSort==="az") list=[...list].sort((a,b)=>a.artist.localeCompare(b.artist));
-  if (section === "published") list = list.filter(r => r.published);
+  if (section !== "hidden")    list = list.filter(r => r.published); /* unpublished records stay hidden everywhere */
   if (section === "hidden")    list = list.filter(r => !r.published);
   return list;
 }
