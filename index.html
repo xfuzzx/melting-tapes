@@ -2604,12 +2604,10 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-yt-share]'); if(!b) return;
   var id=b.dataset.ytShare, title=b.dataset.ytTitle||'Song';
   var url='https://youtu.be/'+id;
-  var text=title+' — Song Picks · Melting Tapezine
-A DIY non-profit project keeping live music real. Turn it up loud! — xx';
+  var text=title+' — Song Picks · Melting Tapezine\nA DIY non-profit project keeping live music real. Turn it up loud! — xx';
   function copied(){ var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1600); }
   function fallback(){
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+'
-'+url).then(copied,function(){window.prompt('Copy the share text:',text+' '+url);});}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+'\n'+url).then(copied,function(){window.prompt('Copy the share text:',text+' '+url);});}
     else window.prompt('Copy the share text:',text+' '+url);
   }
   if(navigator.share){navigator.share({title:title+' — Melting Tapezine',text:text,url:url}).catch(function(err){if(!err||err.name!=='AbortError')fallback();});}
