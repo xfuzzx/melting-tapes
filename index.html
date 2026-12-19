@@ -1438,14 +1438,14 @@ function youtubeHTML(){
       ${(sg.genre||sg.year) ? `<p class="hand" style="margin:2px 0 8px">${esc([sg.genre,sg.year].filter(Boolean).join(" · "))}</p>` : ""}
       <div style="aspect-ratio:16/9;border:3px solid #000;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${sg.id}" title="${esc(sg.title)}" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
       ${sg.note ? `<p>${esc(sg.note)}</p>` : ""}
-      <div class="actions"><button class="btn strip hl" onclick="ytShare('${sg.id}')">Share song</button></div>
+      <div class="actions"><button class="btn strip hl" onclick="ytShare('${sg.id}')">Share song</button><a class="btn strip hl" href="https://youtu.be/${sg.id}" target="_blank" rel="noopener">Link</a><button class="btn strip hl" data-comment-btn="songpick-${sg.id}" aria-expanded="${!!commentsOpen['songpick-'+sg.id]}">💬 Comment · <span data-comment-count="songpick-${sg.id}">—</span></button></div>
+      ${commentsOpen['songpick-'+sg.id] ? commentsHTML({id:'songpick-'+sg.id}) : ""}
     </article>`).join("")
   : `<div class="empty strip hl hl-load">No songs yet — first embeds coming soon. Turn it up loud! — xx</div>`;
   return `
   <section class="contact strip yt-section">
     <span class="tape tl v7"></span><span class="tape tr v3"></span>
     <h2 class="hand oneline fit glitch glitch-load" data-text="SONG PICKS">${hand("Song Picks")}</h2>
-    <p>Songs I embed &amp; share from YouTube — tap play, share the tape love.</p>
     <div id="ytList">${cards}</div>
   </section>`;
 }
