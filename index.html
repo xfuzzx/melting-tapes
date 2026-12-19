@@ -1428,13 +1428,14 @@ function pagesHTML(total){
 }
 
 const YT_SONGS = [
-  /* { id: "VIDEO_ID", title: "Band — Song", note: "Why this song xx" } */
+  { id: "rgndgPIFMLo", title: "Gee Tee - FBI", genre: "Egg Punk", year: "2019", note: "" }
 ];
 function youtubeHTML(){
   const cards = YT_SONGS.length ? YT_SONGS.map(sg => `
     <article class="card strip">
       <span class="tape tl v1"></span><span class="tape tr v2"></span>
       <h3 class="hand">${hand(sg.title)}</h3>
+      ${(sg.genre||sg.year) ? `<p class="hand" style="margin:2px 0 8px">${esc([sg.genre,sg.year].filter(Boolean).join(" · "))}</p>` : ""}
       <div style="aspect-ratio:16/9;border:3px solid #000;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${sg.id}" title="${esc(sg.title)}" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
       ${sg.note ? `<p>${esc(sg.note)}</p>` : ""}
       <div class="actions"><button class="btn strip hl" onclick="ytShare('${sg.id}')">Share song</button></div>
