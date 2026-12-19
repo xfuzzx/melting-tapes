@@ -636,7 +636,23 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   .eq-row span{width:44px;text-align:right}
   .eq-row b{width:44px;font-weight:normal}
 }
-</style></head>
+</style><style>
+/* YouTube Songs preview mobile layout fix */
+#sections{display:flex;flex-wrap:wrap;gap:8px}
+#sections .tab{flex:1 1 42%;text-align:center;white-space:normal}
+.yt-section{overflow:hidden;box-sizing:border-box;max-width:100%}
+.yt-section *{box-sizing:border-box;max-width:100%}
+.yt-section input,.yt-section textarea{width:100%!important;font-size:16px}
+.yt-section .card{margin:0 0 22px;padding:18px 12px 14px;overflow:hidden}
+.yt-section iframe{max-width:100%}
+.yt-section .btn{display:inline-block}
+@media(max-width:900px){
+  .yt-section{padding:18px 12px;transform:none}
+  .yt-section h2{font-size:clamp(24px,8vw,40px)}
+  #sections .tab{font-size:15px;padding:8px 6px}
+}
+</style>
+</head>
 <body>
 <div class="wrap">
   <header>
@@ -667,7 +683,7 @@ button,a,.btn{cursor:pointer!important}#jackCursor,#jackCable,.tape{pointer-even
   <div id="audioVault" hidden></div>
   <div class="lang-banner" id="langBanner" aria-label="Language" role="button" tabindex="0" aria-expanded="false"><span>🌐</span><select id="langSelect" aria-label="Language"></select><span id="google_translate_element"></span></div>
   <button class="tunes-banner" id="tunesBanner" type="button" aria-label="Jack-in - Tape it loud! xx"><span class="tunes-tape top"></span><span class="tunes-tape bottom"></span><span class="tunes-text hand" id="tunesText"></span></button>
-  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" class="tunes-mode" id="miniModeLive">Full live recording</button><button type="button" class="tunes-mode" id="miniModeMix">Mixtape</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
+  <div class="tunes-controls" id="tunesControls"><span class="tunes-tape"></span><div style="display:flex;gap:4px;align-items:center"><div class="tunes-now"><span id="tunesNow"></span></div><button type="button" id="tunesClose" aria-label="Close" style="font-family:var(--marker);background:#fff;color:#000;border:2px solid #fff;padding:1px 7px;transform:rotate(2deg)">✕</button></div><div class="tunes-seek" id="tunesSeek"><div class="tunes-wave"><div class="tunes-wavefill" id="tunesWaveFill"></div></div><div class="tunes-time" id="tunesTime">0:00 / 0:00</div></div><div style="display:flex;gap:6px;align-items:center;color:#fff"><button type="button" data-vol-mute aria-label="Mute"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.4 L8.2 9.1 L14.4 4.3 L14.1 19.8 L8 15 L4.2 15.2 Z" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 8.6 C18.6 10.2 18.7 13.8 17.1 15.5 M19.4 6.2 C22 9 22.1 15.1 19.5 17.9" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></button><input type="range" data-vol min="0" max="150" value="100" aria-label="Volume" style="flex:1;min-width:80px"><span data-vol-label>100%</span></div><button type="button" id="miniEqBtn" aria-label="Open EQ" style="font-family:var(--marker);background:#fff;color:#000;border:2.5px solid #000;box-shadow:2px 2px 0 #000;padding:5px 12px;transform:rotate(-1.2deg);display:inline-flex;align-items:center;gap:7px;cursor:pointer"><svg class="fp-hand-icon" viewBox="0 0 24 24" aria-hidden="true" style="filter:url(#roughen)"><path d="M6 3.5 L6.4 20.5 M12 3.2 L11.7 20.8 M18 3.6 L18.3 20.4" stroke="#000" stroke-width="2.2" stroke-linecap="round"/><path d="M3.6 8.2 L8.8 7.8 L8.9 11 L3.7 11.4 Z M9.5 13.8 L14.7 14.2 L14.6 17.4 L9.4 17 Z M15.6 5.6 L20.8 6 L20.7 9.2 L15.5 8.8 Z" fill="#fff" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/></svg><span>EQ</span></button><button type="button" id="fullPlayerBtn">⛶ Full player</button><button type="button" class="tunes-mode" id="miniModeLive">Full live recording</button><button type="button" class="tunes-mode" id="miniModeMix">Mixtape</button><button type="button" id="tunesPlay"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 L20 12 L6 20 Z"/></svg> Play</button><button type="button" id="tunesPause"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 h4 v16 h-4 Z M14 4 h4 v16 h-4 Z"/></svg> Pause</button><button type="button" id="tunesStop"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 h14 v14 h-14 Z"/></svg> Stop</button><div class="tunes-split"><button type="button" id="tunesPrev"><svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 h3 v16 h-3 Z M20 4 L10 12 L20 20 Z"/></svg> Prev</button><button type="button" id="tunesNext">Next <svg class="picon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 h3 v16 h-3 Z M4 4 L14 12 L4 20 Z"/></svg></button></div></div>
   <button class="newsletter-banner" id="newsletterBanner" type="button"><span class="tunes-tape"></span><span class="hand" id="newsletterText"></span></button>
   <div class="newsletter-panel" id="newsletterPanel">
     <p>New tapes, InterZine — Interviews · Reviews · Scene Reports posts and scene news — straight to your inbox. No spam, unsubscribe anytime.</p>
@@ -978,6 +994,7 @@ const COUNTER_BASE = "https://abacus.jasoncameron.dev";
 const SECTIONS = [
   { key: "library",   label: "Live Tapes" },
   { key: "interview", label: "InterZine" },
+  { key: "youtube",   label: "Song Picks" },
   { key: "contact",   label: "Contact / Info" }
 ];
 const PER_PAGE = 2;
@@ -1409,6 +1426,28 @@ function pagesHTML(total){
   }
   return out + "</div>";
 }
+
+const YT_SONGS = [
+  /* { id: "VIDEO_ID", title: "Band — Song", note: "Why this song xx" } */
+];
+function youtubeHTML(){
+  const cards = YT_SONGS.length ? YT_SONGS.map(sg => `
+    <article class="card strip">
+      <span class="tape tl v1"></span><span class="tape tr v2"></span>
+      <h3 class="hand">${hand(sg.title)}</h3>
+      <div style="aspect-ratio:16/9;border:3px solid #000;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${sg.id}" title="${esc(sg.title)}" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
+      ${sg.note ? `<p>${esc(sg.note)}</p>` : ""}
+      <div class="actions"><button class="btn strip hl" onclick="ytShare('${sg.id}')">Share song</button></div>
+    </article>`).join("")
+  : `<div class="empty strip hl hl-load">No songs yet — first embeds coming soon. Turn it up loud! — xx</div>`;
+  return `
+  <section class="contact strip yt-section">
+    <span class="tape tl v7"></span><span class="tape tr v3"></span>
+    <h2 class="hand oneline fit glitch glitch-load" data-text="SONG PICKS">${hand("Song Picks")}</h2>
+    <p>Songs I embed &amp; share from YouTube — tap play, share the tape love.</p>
+    <div id="ytList">${cards}</div>
+  </section>`;
+}
 function contactHTML(){
   return `
   <section class="contact strip">
@@ -1480,15 +1519,17 @@ function render(){
   $("#sections").innerHTML = SECTIONS.map(s =>
     `<button class="tab strip hand hl hl-load oneline" data-section="${s.key}" aria-selected="${(section===s.key)||(s.key==='library'&&section==='all')}">${hand(s.label)}</button>`
   ).join("") + ((section==="library"||section==="all") ? `<span class="view-toggle"><button type="button" class="tab strip hand" data-view="library" aria-selected="${section==="library"}">▦ Standard</button><button type="button" class="tab strip hand" data-view="all" aria-selected="${section==="all"}">☰ Detailed</button></span>` : "");
-  $("#searchRow").style.display = (section === "contact" || section === "interview") ? "none" : "";
-  $("#mergedBanner").style.display = (section === "contact" || section === "interview") ? "none" : ""; var mg=$("#mergedGuestbookComments"); if(mg) mg.innerHTML = commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""; loadCommentCounts();
+  $("#searchRow").style.display = (section === "contact" || section === "interview" || section === "youtube") ? "none" : "";
+  $("#mergedBanner").style.display = (section === "contact" || section === "interview" || section === "youtube") ? "none" : ""; var mg=$("#mergedGuestbookComments"); if(mg) mg.innerHTML = commentsOpen["guestbook"] ? commentsHTML({id:"guestbook"}) : ""; loadCommentCounts();
 
   const total = RECORDS.length;
   const published = RECORDS.filter(r => r.published).length;
   $("#stats").textContent = `${published} FULL LIVE RECORDINGS + MORE TO COME`;
 
   const main = $("#main");
-  if (section === "contact"){
+  if (section === "youtube"){
+    main.innerHTML = youtubeHTML();
+  } else if (section === "contact"){
     main.innerHTML = contactHTML();
   } else if (section === "interview"){
     main.innerHTML = interviewHTML();
@@ -2553,6 +2594,17 @@ body:has(#fullPlayer.open) #installApp,body:has(#fullPlayer.open) #notifyBtn,bod
   }
   requestAnimationFrame(frame);
 })();
+</script>
+
+<script>
+window.ytShare=function(id,title){var url='https://youtu.be/'+id;var text=(title||'Song')+' — via Melting Tapezine';if(navigator.share){navigator.share({title:title||'Melting Tapezine',text:text,url:url}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(text+' '+url);alert('Share text copied!')}};
+</script>
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#miniEqBtn'); if(!b) return;
+  var panel=document.getElementById('featuresPanel'), eq=document.getElementById('eqBox');
+  if(panel){ panel.classList.toggle('open'); if(panel.classList.contains('open')&&eq){ setTimeout(function(){eq.scrollIntoView({block:'nearest'}); eq.style.outline='3px dashed #000'; setTimeout(function(){eq.style.outline=''},1600)},60); } }
+});
 </script>
 </body>
 </html>
