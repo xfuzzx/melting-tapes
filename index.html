@@ -1438,7 +1438,7 @@ function youtubeHTML(){
       ${(sg.genre||sg.year) ? `<p class="hand" style="margin:2px 0 8px">${esc([sg.genre,sg.year].filter(Boolean).join(" · "))}</p>` : ""}
       <div style="aspect-ratio:16/9;border:3px solid #000;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${sg.id}" title="${esc(sg.title)}" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>
       ${sg.note ? `<p>${esc(sg.note)}</p>` : ""}
-      <div class="actions"><button class="btn strip hl" onclick="ytShare('${sg.id}')">Share song</button><a class="btn strip hl" href="https://youtu.be/${sg.id}" target="_blank" rel="noopener">Link</a><button class="btn strip hl" data-comment-btn="songpick-${sg.id}" aria-expanded="${!!commentsOpen['songpick-'+sg.id]}">💬 Comment · <span data-comment-count="songpick-${sg.id}">—</span></button></div>
+      <div class="actions"><button class="btn strip hl" data-yt-share="${sg.id}" data-yt-title="${esc(sg.title)}">Share song</button><button class="btn strip hl" data-like-btn="songpick-${sg.id}" aria-pressed="false" aria-label="Like ${esc(sg.title)}"><span class="heart">♡</span> <span class="like-word">Like</span> · <span data-like-count="songpick-${sg.id}">—</span></button><button class="btn strip hl" data-comment-btn="songpick-${sg.id}" aria-expanded="${!!commentsOpen['songpick-'+sg.id]}">💬 Comment · <span data-comment-count="songpick-${sg.id}">—</span></button></div>
       ${commentsOpen['songpick-'+sg.id] ? commentsHTML({id:'songpick-'+sg.id}) : ""}
     </article>`).join("")
   : `<div class="empty strip hl hl-load">No songs yet — first embeds coming soon. Turn it up loud! — xx</div>`;
@@ -1530,6 +1530,8 @@ function render(){
   const main = $("#main");
   if (section === "youtube"){
     main.innerHTML = youtubeHTML();
+    YT_SONGS.forEach(sg => { paintLike("songpick-"+sg.id); loadLikeCount({id:"songpick-"+sg.id}); });
+    loadCommentCounts();
   } else if (section === "contact"){
     main.innerHTML = contactHTML();
   } else if (section === "interview"){
@@ -1790,7 +1792,7 @@ document.addEventListener("click", e => {
   }
 
   const like = e.target.closest("[data-like-btn]");
-  if (like){ const r = RECORDS.find(x => x.id === like.dataset.likeBtn); if (r) toggleLike(r); return; }
+  if (like){ const r = RECORDS.find(x => x.id === like.dataset.likeBtn) || {id: like.dataset.likeBtn}; toggleLike(r); return; }
 
   const share = e.target.closest("[data-share-btn]");
   if (share){ const r = RECORDS.find(x => x.id === share.dataset.shareBtn); if (r) shareRecord(r); return; }
@@ -2598,7 +2600,21 @@ body:has(#fullPlayer.open) #installApp,body:has(#fullPlayer.open) #notifyBtn,bod
 </script>
 
 <script>
-window.ytShare=function(id,title){var url='https://youtu.be/'+id;var text=(title||'Song')+' — via Melting Tapezine';if(navigator.share){navigator.share({title:title||'Melting Tapezine',text:text,url:url}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(text+' '+url);alert('Share text copied!')}};
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-yt-share]'); if(!b) return;
+  var id=b.dataset.ytShare, title=b.dataset.ytTitle||'Song';
+  var url='https://youtu.be/'+id;
+  var text=title+' — Song Picks · Melting Tapezine
+A DIY non-profit project keeping live music real. Turn it up loud! — xx';
+  function copied(){ var old=b.textContent; b.textContent='Copied!'; setTimeout(function(){b.textContent=old;},1600); }
+  function fallback(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+'
+'+url).then(copied,function(){window.prompt('Copy the share text:',text+' '+url);});}
+    else window.prompt('Copy the share text:',text+' '+url);
+  }
+  if(navigator.share){navigator.share({title:title+' — Melting Tapezine',text:text,url:url}).catch(function(err){if(!err||err.name!=='AbortError')fallback();});}
+  else fallback();
+});
 </script>
 <script>
 document.addEventListener('click',function(e){
